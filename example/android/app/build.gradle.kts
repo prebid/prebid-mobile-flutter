@@ -53,5 +53,5 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // SampleCustomRenderer (the "[Custom Renderer]" cases) implements the
     // Prebid plugin-renderer API directly.
-    implementation("org.prebid:prebid-mobile-sdk:3.4.0")
+    implementation("org.prebid:prebid-mobile-sdk:3.5.0")
 }

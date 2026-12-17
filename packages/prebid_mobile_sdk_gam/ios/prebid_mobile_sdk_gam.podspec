@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'prebid_mobile_sdk_gam'
-  s.version          = '1.1.0'
+  s.version          = '1.2.0'
   s.summary          = 'Google Ad Manager rendering for the prebid_mobile_sdk Flutter plugin.'
   s.description      = <<-DESC
 Optional companion to prebid_mobile_sdk that renders Prebid demand through
@@ -20,6 +20,10 @@ Mobile Ads SDK.
   s.source_files = 'prebid_mobile_sdk_gam/Sources/prebid_mobile_sdk_gam/**/*.swift'
   s.dependency 'Flutter'
   # Brings in PrebidMobile + Google-Mobile-Ads-SDK transitively.
+  # 3.4.1 is the last Prebid iOS release on CocoaPods trunk, which has been
+  # read-only since December 2, 2026: later releases ship through Swift
+  # Package Manager only (Package.swift asks for 3.5.0 or newer). The sources
+  # build against both.
   s.dependency 'PrebidMobileGAMEventHandlers', '~> 3.4', '>= 3.4.1'
   s.platform = :ios, '15.0'
 

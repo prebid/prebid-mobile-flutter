@@ -177,9 +177,9 @@ internal class GamBannerPlatformView(
     }
 
     private fun load() {
-        // Prebid Android drops a request made before the SDK has initialized
-        // without calling back; report it instead. The Dart side listens on
-        // this channel before creating the view, so nothing is missed.
+        // A request made before the SDK has initialized fails up front (Prebid
+        // Android 3.4 dropped it without calling back). The Dart side listens
+        // on this channel before creating the view, so nothing is missed.
         if (!PrebidMobile.isSdkInitialized()) {
             methodChannel.invokeMethod("onAdFailed", failure(PluginErrors.NOT_INITIALIZED))
             return

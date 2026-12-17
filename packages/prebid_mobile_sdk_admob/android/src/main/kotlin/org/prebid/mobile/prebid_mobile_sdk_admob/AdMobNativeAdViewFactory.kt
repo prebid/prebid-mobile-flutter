@@ -136,8 +136,8 @@ internal class AdMobNativePlatformView(
             .addNetworkExtrasBundle(PrebidNativeAdapter::class.java, extras)
             .build()
 
-        // Prebid Android drops requests made before initialization without
-        // calling back, so AdMob's waterfall would never run.
+        // Requests made before initialization fail up front: Prebid Android
+        // 3.4 dropped them without calling back, so AdMob's waterfall never ran.
         if (!PrebidMobile.isSdkInitialized()) {
             methodChannel.invokeMethod("onAdFailed", failure(PluginErrors.NOT_INITIALIZED))
         } else {

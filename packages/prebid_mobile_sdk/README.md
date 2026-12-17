@@ -54,10 +54,11 @@ Each release bundles a fixed Prebid Mobile SDK version per platform:
 
 | prebid_mobile_sdk | Prebid Android | Prebid iOS | Android | iOS | Flutter | Dart |
 | --- | --- | --- | --- | --- | --- | --- |
+| 1.2.0 | `3.5.0` | `>= 3.5.0, < 4.0` (SPM), `3.4.1` (CocoaPods) | API 24+ | 15.0+ | `>=3.44.0` | `^3.12.0` |
 | 1.1.0 | `3.4.1` | `>= 3.4.1, < 4.0` | API 24+ | 15.0+ | `>=3.44.0` | `^3.12.0` |
 | 1.0.0 | `3.4.0` | `>= 3.4.1, < 4.0` | API 24+ | 15.0+ | `>=3.44.0` | `^3.12.0` |
 
-Android resolves exactly the listed Prebid version. On iOS, CocoaPods and Swift Package Manager pick the newest PrebidMobile release in the range, so a fresh `pod install` can resolve a newer 3.x patch.
+Android resolves exactly the listed Prebid version. On iOS, Swift Package Manager picks the newest PrebidMobile release in the range, so a fresh resolve can get a newer 3.x release. CocoaPods trunk has been read-only since December 2, 2026 and its last PrebidMobile release is 3.4.1, so an app that uses CocoaPods gets 3.4.1.
 
 <!-- compatibility:end -->
 
@@ -69,7 +70,7 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  prebid_mobile_sdk: ^1.1.0
+  prebid_mobile_sdk: ^1.2.0
 ```
 
 ### iOS
@@ -81,7 +82,12 @@ cd ios && pod install
 ```
 
 Swift Package Manager is supported too (the plugin ships a
-`Package.swift`). With Swift Package Manager, Xcode also resolves Google Mobile Ads and AppLovin, because Prebid's `Package.swift` declares them for its adapter products, even though the core package only links `PrebidMobile`. An app that pins Google Mobile Ads 12 or AppLovin below 13 can't resolve with Swift Package Manager; CocoaPods doesn't have this issue.
+`Package.swift`), and it is the only way to get Prebid iOS 3.5.0 or later:
+Prebid iOS is no longer published to CocoaPods, whose trunk has been
+read-only since December 2, 2026. With CocoaPods the app builds against
+Prebid iOS 3.4.1, the last release there; the plugin supports both.
+
+With Swift Package Manager, Xcode also resolves Google Mobile Ads and AppLovin, because Prebid's `Package.swift` declares them for its adapter products, even though the core package only links `PrebidMobile`. An app that pins Google Mobile Ads 12 or AppLovin below 13 can't resolve with Swift Package Manager; CocoaPods doesn't have this issue.
 
 ### Android
 

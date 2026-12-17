@@ -22,7 +22,7 @@ internal class ExternalUserIdsTest {
 
     @AfterTest
     fun clearIds() {
-        TargetingParams.setExternalUserIds(null)
+        TargetingParams.clearExternalUserIds()
     }
 
     @Test

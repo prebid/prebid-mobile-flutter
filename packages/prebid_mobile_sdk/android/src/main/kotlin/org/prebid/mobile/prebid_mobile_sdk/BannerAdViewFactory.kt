@@ -244,8 +244,8 @@ internal class BannerAdSession(
     }
 
     private fun load() {
-        // Prebid drops a request made before the SDK has initialized without
-        // calling back; report it instead.
+        // A request made before the SDK has initialized fails up front, as on
+        // every ad: Prebid Android 3.4 dropped it without calling back.
         if (!PrebidMobile.isSdkInitialized()) {
             methodChannel.invokeMethod("onAdFailed", mapOf("error" to PluginErrors.NOT_INITIALIZED))
             return

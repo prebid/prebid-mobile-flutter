@@ -108,6 +108,10 @@ internal fun ResultCode.toDartCode(): String = when (this) {
 
     ResultCode.INVALID_PREBID_REQUEST_OBJECT -> "prebidInvalidRequest"
 
+    // Prebid 3.5: a fetch before initialization fails instead of hanging.
+    // Named like the plugin's own not-initialized result.
+    ResultCode.SDK_NOT_INITIALIZED -> "prebidSdkNotInitialized"
+
     // A code added by a newer Prebid the app resolves to: without this
     // branch, Kotlin throws NoWhenBranchMatchedException in the callback.
     else -> "prebidUnknownError"

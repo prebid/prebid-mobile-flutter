@@ -125,9 +125,9 @@ internal abstract class FullscreenAdManager<A : Any>(
         // the new load fails below.
         release(adId)
         // Failures are reported through the listener, as iOS does, rather
-        // than as a PlatformException from loadAd(). Prebid Android drops a
-        // request made before initialization without calling back, so the
-        // load would never finish.
+        // than as a PlatformException from loadAd(). A request made before
+        // initialization fails up front: Prebid Android 3.4 dropped it without
+        // calling back, so the load never finished.
         if (!PrebidMobile.isSdkInitialized()) {
             return send(adId, "onAdFailed", PluginErrors.NOT_INITIALIZED)
         }

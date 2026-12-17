@@ -82,15 +82,23 @@ does the dry run.
 - **Dependabot** opens one PR for the `org.prebid:*` Android artifacts of all
   packages, and one for a new major of the Swift packages.
 - **[Native SDK check](.github/workflows/native-sdk-check.yml)** runs every
-  Monday: it compares the newest Prebid releases (Maven Central, CocoaPods
-  trunk) with `tool/compatibility.json` and opens or updates an
-  issue labeled `native-sdk-update` with a checklist. It covers what
-  Dependabot can't: CocoaPods and minor iOS releases. Run it locally with
+  Monday: it compares the newest Prebid releases (Maven Central, the
+  `prebid-mobile-ios` tags) with `tool/compatibility.json` and opens or
+  updates an issue labeled `native-sdk-update` with a checklist. It covers
+  what Dependabot can't: minor iOS releases. Run it locally with
   `.github/scripts/native-sdk-check.sh --dry-run`.
 
 A Prebid update touches Android and iOS together: bump the Gradle artifacts,
-the podspec and `Package.swift` minimums, and `compatibility.json` in one PR,
-then release as above. CI's compatibility check fails until they agree.
+the `Package.swift` minimums, and `compatibility.json` in one PR, then
+release as above. CI's compatibility check fails until they agree.
+
+The podspecs stay on Prebid iOS 3.4.1: CocoaPods trunk has been read-only
+since December 2, 2026, and Prebid iOS ships through Swift Package Manager
+only from 3.5.0. Apps that use CocoaPods (the example, and every app with
+`prebid_mobile_sdk_max`, since `applovin_max` needs CocoaPods) keep
+building against 3.4.1, so the Swift code has to compile against both: use
+a Prebid iOS API added later only behind `#if SWIFT_PACKAGE`. CI's `spm`
+job builds the newest release, the example the CocoaPods one.
 
 ## Documentation
 

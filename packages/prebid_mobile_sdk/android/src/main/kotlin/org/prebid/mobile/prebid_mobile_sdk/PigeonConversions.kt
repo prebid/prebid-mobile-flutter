@@ -28,8 +28,9 @@ internal object PluginErrors {
     const val NOT_INITIALIZED = "The Prebid SDK is not initialized"
 
     /**
-     * Result code when a fetch runs before the SDK has initialized:
-     * Prebid Android then drops the request without calling back.
+     * Result code when a fetch runs before the SDK has initialized. Prebid
+     * Android 3.5 reports it as SDK_NOT_INITIALIZED, mapped to this name;
+     * 3.4 dropped the request without calling back.
      */
     const val NOT_INITIALIZED_CODE = "prebidSdkNotInitialized"
 }
@@ -47,8 +48,8 @@ internal fun AdFlutterApi.sendAdEvent(
 internal fun AdFlutterApi.sendAdFailed(adId: Long, error: String) = sendAdEvent(adId, "onAdFailed", error)
 
 /**
- * The fetchDemand result before the SDK has initialized, when Prebid
- * Android would drop the request without calling back.
+ * The fetchDemand result before the SDK has initialized, reported without
+ * asking Prebid (Prebid Android 3.4 dropped the request without calling back).
  */
 internal val notInitializedResult
     get() = MultiformatBidResult(resultCode = PluginErrors.NOT_INITIALIZED_CODE, targetingKeywords = emptyMap())

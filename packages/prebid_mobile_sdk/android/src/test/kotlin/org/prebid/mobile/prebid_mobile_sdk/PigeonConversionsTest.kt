@@ -85,6 +85,11 @@ internal class PigeonConversionsTest {
     }
 
     @Test
+    fun toDartCode_namesSdkNotInitializedLikeThePluginsOwnResult() {
+        assertEquals(PluginErrors.NOT_INITIALIZED_CODE, ResultCode.SDK_NOT_INITIALIZED.toDartCode())
+    }
+
+    @Test
     fun toVideoParameters_setsEveryParameter() {
         val vp = VideoParametersConfig(
             mimes = listOf("video/mp4"),

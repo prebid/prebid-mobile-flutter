@@ -4,6 +4,30 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - Unreleased
+
+### Changed
+
+- Android: Prebid Mobile SDK 3.5.0 (was 3.4.1;
+  [release notes](https://github.com/prebid/prebid-mobile-android/releases/tag/3.5.0)).
+- iOS: with Swift Package Manager, Prebid Mobile SDK 3.5.0 or later (was
+  3.4.1 or later;
+  [release notes](https://github.com/prebid/prebid-mobile-ios/releases/tag/3.5.0)).
+  With CocoaPods it stays 3.4.1: Prebid iOS is no longer published there
+  (CocoaPods trunk has been read-only since December 2, 2026). The plugin
+  builds against both.
+- Android: Prebid 3.5's new `SDK_NOT_INITIALIZED` result is reported as
+  `prebidSdkNotInitialized`, the code the plugin already reports for a fetch
+  made before initialization, instead of `prebidUnknownError`.
+
+### Fixed
+
+- iOS: builds with Prebid iOS 3.5.0. 1.1.0 asks for 3.4.1 or later, so a
+  fresh Swift Package Manager resolve picks 3.5.0, where it doesn't compile:
+  Prebid's console logger is no longer public. Turning the log listener off
+  now goes back to the plugin's own console logger, which prints in debug
+  builds and writes Prebid's log file as Prebid's does.
+
 ## [1.1.0] - 2026-10-30
 
 ### Added

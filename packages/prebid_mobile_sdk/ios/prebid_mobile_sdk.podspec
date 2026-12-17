@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'prebid_mobile_sdk'
-  s.version          = '1.1.0'
+  s.version          = '1.2.0'
   s.summary          = 'Flutter plugin for the Prebid Mobile SDK.'
   s.description      = <<-DESC
 A Flutter plugin that wraps the Prebid Mobile SDK for Android and
@@ -22,6 +22,10 @@ ads, targeting and privacy.
     'prebid_mobile_sdk_privacy' => ['prebid_mobile_sdk/Sources/prebid_mobile_sdk/Resources/PrivacyInfo.xcprivacy']
   }
   s.dependency 'Flutter'
+  # 3.4.1 is the last Prebid iOS release on CocoaPods trunk, which has been
+  # read-only since December 2, 2026: later releases ship through Swift
+  # Package Manager only (Package.swift asks for 3.5.0 or newer). The sources
+  # build against both.
   s.dependency 'PrebidMobile', '~> 3.4', '>= 3.4.1'
   s.platform = :ios, '15.0'
 
