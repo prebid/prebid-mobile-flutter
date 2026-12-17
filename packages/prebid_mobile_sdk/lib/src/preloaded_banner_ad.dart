@@ -57,6 +57,8 @@ class PrebidPreloadedBannerAd {
     this.globalOrtbConfig,
     this.refreshIntervalSeconds,
     this.videoPlacementType,
+    this.isMuted,
+    this.isSoundButtonVisible,
     this.listener,
     this.videoListener,
   });
@@ -108,6 +110,12 @@ class PrebidPreloadedBannerAd {
   /// See [PrebidBannerAd.videoPlacementType].
   final VideoPlacementType? videoPlacementType;
 
+  /// See [PrebidBannerAd.isMuted].
+  final bool? isMuted;
+
+  /// See [PrebidBannerAd.isSoundButtonVisible].
+  final bool? isSoundButtonVisible;
+
   /// Listener for banner ad events.
   final PrebidBannerAdListener? listener;
 
@@ -137,6 +145,8 @@ class PrebidPreloadedBannerAd {
           impOrtbConfig: impOrtbWithGpid(impOrtbConfig, gpid),
           globalOrtbConfig: globalOrtbConfig,
           videoPlacementType: videoPlacementType,
+          isMuted: isMuted,
+          isSoundButtonVisible: isSoundButtonVisible,
         ),
       );
     },

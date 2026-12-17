@@ -29,6 +29,10 @@ void main() {
         () => PrebidTargeting.setSubjectToGDPR(false),
         () => api.setSubjectToGDPR(false),
       ),
+      'setTrustGDPRApplies': (
+        () => PrebidTargeting.setTrustGDPRApplies(true),
+        () => api.setTrustGDPRApplies(true),
+      ),
       'setSubjectToGDPR(null)': (
         () => PrebidTargeting.setSubjectToGDPR(null),
         () => api.setSubjectToGDPR(null),
@@ -252,6 +256,11 @@ void main() {
             PrebidTargeting.isAllowedAccessDeviceData,
             true,
           ),
+          'getTrustGDPRApplies': (
+            () => when(api.getTrustGDPRApplies()).thenAnswer((_) async => true),
+            PrebidTargeting.getTrustGDPRApplies,
+            true,
+          ),
           'getUSPrivacyString': (
             () =>
                 when(api.getUSPrivacyString()).thenAnswer((_) async => '1YNN'),
@@ -376,6 +385,38 @@ void main() {
       });
       when(api.getUserExt()).thenAnswer((_) async => null);
       expect(await PrebidTargeting.getUserExt(), isNull);
+    });
+
+    test('the extended IDs are read back as JSON objects, in order', () async {
+      when(api.getExtendedIds()).thenAnswer(
+        (_) async => [
+          '{"source":"uidapi.com","uids":[{"id":"uid2-abc","atype":3}]}',
+          '{"source":"sharedid.org","uids":[{"id":"shared","atype":1}]}',
+        ],
+      );
+      expect(await PrebidTargeting.getExtendedIds(), [
+        {
+          'source': 'uidapi.com',
+          'uids': [
+            {'id': 'uid2-abc', 'atype': 3},
+          ],
+        },
+        {
+          'source': 'sharedid.org',
+          'uids': [
+            {'id': 'shared', 'atype': 1},
+          ],
+        },
+      ]);
+    });
+
+    test('an extended ID that is not a JSON object is left out', () async {
+      when(
+        api.getExtendedIds(),
+      ).thenAnswer((_) async => ['[]', '{"source":"id5-sync.com"}']);
+      expect(await PrebidTargeting.getExtendedIds(), [
+        {'source': 'id5-sync.com'},
+      ]);
     });
   });
 

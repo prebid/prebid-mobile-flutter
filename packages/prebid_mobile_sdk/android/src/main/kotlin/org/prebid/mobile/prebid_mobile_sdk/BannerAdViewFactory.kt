@@ -156,8 +156,9 @@ internal class BannerAdSession(
             AdPosition.values().firstOrNull { it.value == pos }
                 ?.let { bannerView.setAdPosition(it) }
         }
-        // params["videoParameters"]: iOS only; Prebid Android's BannerView has
-        // no video-parameters setter.
+        bannerVideoParametersFrom(params["videoParameters"])?.let { bannerView.videoParameters = it }
+        (params["isMuted"] as? Boolean)?.let { bannerView.setIsMuted(it) }
+        (params["isSoundButtonVisible"] as? Boolean)?.let { bannerView.setIsSoundButtonVisible(it) }
         impOrtbConfig?.let { bannerView.setImpOrtbConfig(it) }
         (params["globalOrtbConfig"] as? String)?.let { bannerView.setGlobalOrtbConfig(it) }
 

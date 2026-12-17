@@ -302,7 +302,14 @@ final class PrebidMobileHostApiImpl: PrebidMobileHostApi {
             eid.mm = data.mm.map { NSNumber(value: $0) }
             return eid
         }
-        Targeting.shared.setExternalUserIds(externalIds)
+        #if SWIFT_PACKAGE
+            // Prebid 3.5 deprecates setExternalUserIds. Of two ids with one
+            // source, the last is kept.
+            Targeting.shared.clearExternalUserIds()
+            for externalId in externalIds { Targeting.shared.addExternalUserId(externalId) }
+        #else
+            Targeting.shared.setExternalUserIds(externalIds)
+        #endif
     }
 
     func getExternalUserIds() throws -> [ExternalUserIdData] {
@@ -329,7 +336,11 @@ final class PrebidMobileHostApiImpl: PrebidMobileHostApi {
     }
 
     func clearExternalUserIds() throws {
-        Targeting.shared.setExternalUserIds([])
+        #if SWIFT_PACKAGE
+            Targeting.shared.clearExternalUserIds()
+        #else
+            Targeting.shared.setExternalUserIds([])
+        #endif
     }
 
     func getTimeoutMillis() throws -> Int64 { Int64(Prebid.shared.timeoutMillis) }

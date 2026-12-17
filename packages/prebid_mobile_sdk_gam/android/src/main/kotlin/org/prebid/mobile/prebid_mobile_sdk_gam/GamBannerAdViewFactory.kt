@@ -98,8 +98,9 @@ internal class GamBannerPlatformView(
         pbAdSlot?.let { bannerView.setPbAdSlot(it) }
         impOrtbConfig?.let { bannerView.setImpOrtbConfig(it) }
         (params["globalOrtbConfig"] as? String)?.let { bannerView.setGlobalOrtbConfig(it) }
-        // `videoParameters` is iOS only: Prebid Android's BannerView has no
-        // video-parameters setter.
+        bannerVideoParametersFrom(params["videoParameters"])?.let { bannerView.videoParameters = it }
+        (params["isMuted"] as? Boolean)?.let { bannerView.setIsMuted(it) }
+        (params["isSoundButtonVisible"] as? Boolean)?.let { bannerView.setIsSoundButtonVisible(it) }
 
         // 0 means a single request without auto-refresh (also Prebid's default).
         bannerView.setAutoRefreshDelay(if (refreshInterval != null && refreshInterval > 0) refreshInterval else 0)

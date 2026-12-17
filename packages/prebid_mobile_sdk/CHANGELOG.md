@@ -6,6 +6,25 @@ All notable changes to this package are documented here. The format follows
 
 ## [1.2.0] - Unreleased
 
+### Added
+
+APIs from Prebid Mobile SDK 3.5. On iOS they need Swift Package Manager:
+with CocoaPods the app gets Prebid 3.4.1, where they do nothing or return
+`null`.
+
+- `PrebidTargeting.setTrustGDPRApplies` / `getTrustGDPRApplies`: when GDPR
+  is known not to apply, Prebid reads device data without looking at TCF
+  purpose 1, for CMPs that write all-zero purpose consents outside the EEA.
+  On Android, `isAllowedAccessDeviceData` follows the flag too.
+- `price`, `currency`, `creativeId`, `adId` and `requestId` on the Original
+  API responses (`PrebidBidResponse` and its subclasses,
+  `PrebidMultiformatBidResponse`): the winning bid's net price and IDs.
+- `PrebidTargeting.getExtendedIds()`: the `user.eids` entries a bid request
+  carries (external user IDs, SharedID, the native SDK's identity
+  providers), as JSON. With CocoaPods it lists the IDs Prebid 3.4 sends.
+- `PrebidBannerAd` / `PrebidPreloadedBannerAd`: `isMuted` and
+  `isSoundButtonVisible` for outstream video creatives.
+
 ### Changed
 
 - Android: Prebid Mobile SDK 3.5.0 (was 3.4.1;
@@ -19,6 +38,13 @@ All notable changes to this package are documented here. The format follows
 - Android: Prebid 3.5's new `SDK_NOT_INITIALIZED` result is reported as
   `prebidSdkNotInitialized`, the code the plugin already reports for a fetch
   made before initialization, instead of `prebidUnknownError`.
+- Android: a banner's `videoParameters` now reach the bid request; they
+  were iOS only, because Prebid Android's `BannerView` had no setter before
+  3.5.
+- iOS with Swift Package Manager: external user IDs use Prebid 3.5's
+  `addExternalUserId` / `clearExternalUserIds` instead of the deprecated
+  `setExternalUserIds`. As on Android, of two IDs with one source the last
+  is kept.
 
 ### Fixed
 

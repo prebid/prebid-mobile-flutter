@@ -121,9 +121,27 @@ class PrebidTargeting {
 
   /// Whether the consent signals let Prebid read device data (IDFA / AAID):
   /// true when TCF purpose 1 is consented, or unanswered while GDPR doesn't
-  /// apply.
+  /// apply, or GDPR doesn't apply and [setTrustGDPRApplies] is on.
   static Future<bool> isAllowedAccessDeviceData() =>
       api.isAllowedAccessDeviceData();
+
+  /// Whether Prebid trusts the GDPR applicability signal. When `true` and
+  /// GDPR is known not to apply ([getSubjectToGDPR] is `false`, from your
+  /// value or the CMP's), Prebid reads device data without looking at TCF
+  /// purpose 1. Some CMPs write all-zero purpose consents outside the EEA,
+  /// which would otherwise block the advertising ID. Where GDPR applies or is
+  /// unknown, nothing changes. Defaults to `false`.
+  ///
+  /// Prebid 3.5. On iOS it needs Swift Package Manager: with CocoaPods the
+  /// app gets Prebid 3.4, so this does nothing and [getTrustGDPRApplies]
+  /// returns `false`.
+  static Future<void> setTrustGDPRApplies(bool trust) async {
+    await api.setTrustGDPRApplies(trust);
+  }
+
+  /// Whether Prebid trusts the GDPR applicability signal
+  /// ([setTrustGDPRApplies]).
+  static Future<bool> getTrustGDPRApplies() => api.getTrustGDPRApplies();
 
   // ---------------------------------------------------------------------------
   // User Keywords (user.keywords)
@@ -394,6 +412,28 @@ class PrebidTargeting {
     if (json == null) return null;
     final decoded = jsonDecode(json);
     return decoded is Map ? Map<String, Object?>.from(decoded) : null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Extended IDs (user.eids)
+  // ---------------------------------------------------------------------------
+
+  /// The `user.eids` entries Prebid adds to bid requests, in request order,
+  /// each as its OpenRTB JSON object (`source`, `uids`, …): the IDs from
+  /// [PrebidMobile.setExternalUserIds], then the SharedID when
+  /// [PrebidMobile.setSendSharedId] is on, then the IDs of any identity
+  /// provider registered with the native SDK. Useful to check what a request
+  /// will carry.
+  ///
+  /// Prebid 3.5 on Android and on iOS with Swift Package Manager. With
+  /// CocoaPods (Prebid 3.4), which has no identity providers, it lists the
+  /// IDs and SharedID that Prebid 3.4 sends.
+  static Future<List<Map<String, Object?>>> getExtendedIds() async {
+    final jsons = await api.getExtendedIds();
+    return [
+      for (final json in jsons)
+        if (jsonDecode(json) case final Map<String, Object?> eid) eid,
+    ];
   }
 
   // ---------------------------------------------------------------------------

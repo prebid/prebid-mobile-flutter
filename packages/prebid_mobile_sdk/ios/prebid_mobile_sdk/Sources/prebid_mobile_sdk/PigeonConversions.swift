@@ -269,7 +269,7 @@ extension NativeAd {
 extension BidInfo {
     /// The Original API result of a fetchDemand.
     var multiformatResult: MultiformatBidResult {
-        MultiformatBidResult(
+        var result = MultiformatBidResult(
             resultCode: resultCode.dartCode,
             events: events.isEmpty ? nil : events.reduce(into: [String?: String?]()) { $0[$1.key] = $1.value },
             exp: exp,
@@ -278,5 +278,14 @@ extension BidInfo {
             targetingKeywords: targetingKeywords?.reduce(into: [String?: String?]()) { $0[$1.key] = $1.value },
             nativeAdCacheId: nativeAdCacheId
         )
+        // Prebid 3.5 (Swift Package Manager); CocoaPods' Prebid 3.4 has none.
+        #if SWIFT_PACKAGE
+            result.price = price?.doubleValue
+            result.currency = currency
+            result.creativeId = creativeId
+            result.adId = adId
+            result.requestId = requestId
+        #endif
+        return result
     }
 }

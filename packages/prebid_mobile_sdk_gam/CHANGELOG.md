@@ -6,6 +6,12 @@ All notable changes to this package are documented here. The format follows
 
 ## [1.2.0] - Unreleased
 
+### Added
+
+- `PrebidGamBannerAd` / `PrebidGamPreloadedBannerAd`: `isMuted` and
+  `isSoundButtonVisible` for outstream video creatives (Prebid 3.5; ignored
+  on iOS with CocoaPods, which stays on Prebid 3.4.1).
+
 ### Changed
 
 - Requires `prebid_mobile_sdk` 1.2.0 or later.
@@ -17,6 +23,9 @@ All notable changes to this package are documented here. The format follows
   With CocoaPods it stays 3.4.1: Prebid iOS is no longer published there
   (CocoaPods trunk has been read-only since December 2, 2026). The plugin
   builds against both.
+- Android: a banner's `videoParameters` now reach the bid request; they
+  were iOS only, because Prebid Android's `BannerView` had no setter before
+  3.5.
 
 ### Fixed
 

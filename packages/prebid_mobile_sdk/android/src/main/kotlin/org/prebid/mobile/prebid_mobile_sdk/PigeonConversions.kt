@@ -248,6 +248,11 @@ internal fun BidInfo.toMultiformatResult() = MultiformatBidResult(
     exp = exp?.toDouble(),
     topBidFiltered = isTopBidFiltered,
     events = events?.takeIf { it.isNotEmpty() },
+    price = price,
+    currency = currency,
+    creativeId = creativeId,
+    adId = adId,
+    requestId = requestId,
 )
 
 /** The winning bid of a loaded Prebid-rendered ad; null without one. */

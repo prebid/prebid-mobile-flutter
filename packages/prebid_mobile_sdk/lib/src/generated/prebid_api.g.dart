@@ -1447,6 +1447,11 @@ class MultiformatBidResult {
     this.winningFormat,
     this.targetingKeywords,
     this.nativeAdCacheId,
+    this.price,
+    this.currency,
+    this.creativeId,
+    this.adId,
+    this.requestId,
   });
 
   String resultCode;
@@ -1468,6 +1473,19 @@ class MultiformatBidResult {
 
   String? nativeAdCacheId;
 
+  /// Prebid 3.5: the attached bid's net price (`bid.price`), its currency
+  /// (`cur`), creative ID (`crid`) and ad ID (`adid`); null without a bid.
+  /// [requestId] is the response's `id`. All null on iOS with CocoaPods.
+  double? price;
+
+  String? currency;
+
+  String? creativeId;
+
+  String? adId;
+
+  String? requestId;
+
   List<Object?> _toList() {
     return <Object?>[
       resultCode,
@@ -1477,6 +1495,11 @@ class MultiformatBidResult {
       winningFormat,
       targetingKeywords,
       nativeAdCacheId,
+      price,
+      currency,
+      creativeId,
+      adId,
+      requestId,
     ];
   }
 
@@ -1495,6 +1518,11 @@ class MultiformatBidResult {
       targetingKeywords: (result[5] as Map<Object?, Object?>?)
           ?.cast<String?, String?>(),
       nativeAdCacheId: result[6] as String?,
+      price: result[7] as double?,
+      currency: result[8] as String?,
+      creativeId: result[9] as String?,
+      adId: result[10] as String?,
+      requestId: result[11] as String?,
     );
   }
 
@@ -1513,7 +1541,12 @@ class MultiformatBidResult {
         _deepEquals(topBidFiltered, other.topBidFiltered) &&
         _deepEquals(winningFormat, other.winningFormat) &&
         _deepEquals(targetingKeywords, other.targetingKeywords) &&
-        _deepEquals(nativeAdCacheId, other.nativeAdCacheId);
+        _deepEquals(nativeAdCacheId, other.nativeAdCacheId) &&
+        _deepEquals(price, other.price) &&
+        _deepEquals(currency, other.currency) &&
+        _deepEquals(creativeId, other.creativeId) &&
+        _deepEquals(adId, other.adId) &&
+        _deepEquals(requestId, other.requestId);
   }
 
   @override
@@ -1522,7 +1555,7 @@ class MultiformatBidResult {
 
   @override
   String toString() {
-    return 'MultiformatBidResult(resultCode: $resultCode, events: $events, exp: $exp, topBidFiltered: $topBidFiltered, winningFormat: $winningFormat, targetingKeywords: $targetingKeywords, nativeAdCacheId: $nativeAdCacheId)';
+    return 'MultiformatBidResult(resultCode: $resultCode, events: $events, exp: $exp, topBidFiltered: $topBidFiltered, winningFormat: $winningFormat, targetingKeywords: $targetingKeywords, nativeAdCacheId: $nativeAdCacheId, price: $price, currency: $currency, creativeId: $creativeId, adId: $adId, requestId: $requestId)';
   }
 }
 
@@ -3127,6 +3160,69 @@ class TargetingHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as bool;
+  }
+
+  /// Prebid 3.5: when true and GDPR is known not to apply, TCF purpose 1 no
+  /// longer governs device data access. iOS with CocoaPods (Prebid 3.4):
+  /// the setter does nothing and the getter returns false.
+  Future<void> setTrustGDPRApplies(bool value) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.setTrustGDPRApplies$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[value],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<bool> getTrustGDPRApplies() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.getTrustGDPRApplies$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// The `user.eids` entries Prebid adds to bid requests, each as a JSON
+  /// object string, in request order.
+  Future<List<String>> getExtendedIds() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.getExtendedIds$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<String>();
   }
 
   Future<void> setUSPrivacyString(String? value) async {

@@ -87,6 +87,12 @@ Prebid iOS is no longer published to CocoaPods, whose trunk has been
 read-only since December 2, 2026. With CocoaPods the app builds against
 Prebid iOS 3.4.1, the last release there; the plugin supports both.
 
+A few APIs need Prebid 3.5, so on iOS they work only with Swift Package
+Manager. With CocoaPods they do nothing or return `null`:
+`PrebidTargeting.setTrustGDPRApplies`, the bid's `price`, `currency`,
+`creativeId`, `adId` and `requestId` on Original API responses, and a
+banner's `isMuted` and `isSoundButtonVisible`.
+
 With Swift Package Manager, Xcode also resolves Google Mobile Ads and AppLovin, because Prebid's `Package.swift` declares them for its adapter products, even though the core package only links `PrebidMobile`. An app that pins Google Mobile Ads 12 or AppLovin below 13 can't resolve with Swift Package Manager; CocoaPods doesn't have this issue.
 
 ### Android
@@ -184,6 +190,9 @@ await PrebidMobile.setExternalUserIds([
   ExternalUserId(source: 'uidapi.com', identifier: 'uid2-abc-123', atype: 3),
   ExternalUserId(source: 'sharedid.org', identifier: 'shared-xyz', atype: 1),
 ]);
+
+// Every `user.eids` entry the next bid request will carry, as JSON.
+final eids = await PrebidTargeting.getExtendedIds();
 ```
 
 ### 6. Configure Privacy
@@ -192,6 +201,9 @@ await PrebidMobile.setExternalUserIds([
 // GDPR
 await PrebidTargeting.setSubjectToGDPR(true);
 await PrebidTargeting.setGDPRConsentString('BOEFEAyOEFEAyAHABDENAI4AAAB9...');
+// Outside GDPR, read the advertising ID even when the CMP's TCF purpose
+// consents are all zero (Prebid 3.5).
+await PrebidTargeting.setTrustGDPRApplies(true);
 
 // CCPA / US Privacy
 await PrebidTargeting.setUSPrivacyString('1YNN');

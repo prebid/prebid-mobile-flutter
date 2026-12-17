@@ -510,6 +510,16 @@ abstract class TargetingHostApi {
   /// Whether the consent signals allow reading device data (TCF purpose 1).
   bool isAllowedAccessDeviceData();
 
+  /// Prebid 3.5: when true and GDPR is known not to apply, TCF purpose 1 no
+  /// longer governs device data access. iOS with CocoaPods (Prebid 3.4):
+  /// the setter does nothing and the getter returns false.
+  void setTrustGDPRApplies(bool value);
+  bool getTrustGDPRApplies();
+
+  /// The `user.eids` entries Prebid adds to bid requests, each as a JSON
+  /// object string, in request order.
+  List<String> getExtendedIds();
+
   // US Privacy / CCPA
   void setUSPrivacyString(String? value);
   String? getUSPrivacyString();
@@ -721,6 +731,11 @@ class MultiformatBidResult {
     this.exp,
     this.topBidFiltered,
     this.events,
+    this.price,
+    this.currency,
+    this.creativeId,
+    this.adId,
+    this.requestId,
   });
   final String resultCode;
 
@@ -738,6 +753,15 @@ class MultiformatBidResult {
   final String? winningFormat;
   final Map<String?, String?>? targetingKeywords;
   final String? nativeAdCacheId;
+
+  /// Prebid 3.5: the attached bid's net price (`bid.price`), its currency
+  /// (`cur`), creative ID (`crid`) and ad ID (`adid`); null without a bid.
+  /// [requestId] is the response's `id`. All null on iOS with CocoaPods.
+  final double? price;
+  final String? currency;
+  final String? creativeId;
+  final String? adId;
+  final String? requestId;
 }
 
 /// Multiformat ad operations (Dart → Native).

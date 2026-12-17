@@ -168,7 +168,9 @@ The banner also mirrors the core `PrebidBannerAd` request options:
 | `adFormats` | `{PrebidAdFormat.banner, PrebidAdFormat.video}` for a multiformat banner (Prebid 3.4); overrides `isVideo`. |
 | `pbAdSlot` | Prebid ad slot (`imp.ext.data.pbadslot`). |
 | `impOrtbConfig` | Impression-level OpenRTB JSON merged into the `imp`. |
-| `videoParameters` | OpenRTB video parameters for outstream video. **iOS only** — Prebid Android's `BannerView` has no video-parameters setter. |
+| `videoParameters` | OpenRTB video parameters for outstream video. An explicit `placement` overrides `videoPlacementType`. |
+| `isMuted` | Whether an outstream video creative starts muted (Prebid 3.5; ignored on iOS with CocoaPods). |
+| `isSoundButtonVisible` | Whether an outstream video creative shows a mute button; `null` keeps Prebid's default (Android shows it, iOS hides it). Prebid 3.5; ignored on iOS with CocoaPods. |
 
 `show()` on an interstitial / rewarded ad that is not loaded yet ("The ad is
 not loaded"), or when no foreground Activity / view controller is available,
@@ -226,7 +228,7 @@ but isn't sent in the request.
 
 | Class | Description |
 |---|---|
-| `PrebidGamBannerAd` | Banner widget; GAM renders. Resizes to the rendered creative. `additionalSizes`, `adFormats`, `adPosition`, `pbAdSlot`, `impOrtbConfig`, `videoParameters` (iOS), controller, video events, `onAdExpired`. |
+| `PrebidGamBannerAd` | Banner widget; GAM renders. Resizes to the rendered creative. `additionalSizes`, `adFormats`, `adPosition`, `pbAdSlot`, `impOrtbConfig`, `videoParameters`, `isMuted`, `isSoundButtonVisible`, controller, video events, `onAdExpired`. |
 | `PrebidGamInterstitialAd` | Interstitial with `loadAd()` / `show()` / `destroy()`, `isVideo`, `adFormats`, `controls`, `videoParameters`, `impOrtbConfig`. |
 | `PrebidGamRewardedAd` | Rewarded with `loadAd()` / `show()` / `destroy()`, reward incl. `ext`, `controls`, `videoParameters`, `impOrtbConfig`. |
 | `PrebidGamNativeAd` | Native widget for the GAM Original-API flow; `nativeParameters`, `customTargeting`, `gpid`, `pbAdSlot`, `impOrtbConfig`, `globalOrtbConfig`; events via `PrebidGamNativeAdListener`. |

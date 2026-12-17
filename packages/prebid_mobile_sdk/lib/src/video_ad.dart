@@ -21,6 +21,11 @@ class PrebidVideoAdBidResponse extends PrebidBidResponse {
     super.topBidFiltered,
     super.events,
     super.receivedAt,
+    super.price,
+    super.currency,
+    super.creativeId,
+    super.adId,
+    super.requestId,
   });
 }
 
@@ -109,6 +114,11 @@ class PrebidInstreamVideoAd {
       topBidFiltered: result.topBidFiltered ?? false,
       events: stringMap(result.events) ?? const {},
       receivedAt: DateTime.now(),
+      price: result.price,
+      currency: result.currency,
+      creativeId: result.creativeId,
+      adId: result.adId,
+      requestId: result.requestId,
     );
   }
 
