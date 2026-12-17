@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'prebid_mobile_sdk_max'
-  s.version          = '1.1.0'
+  s.version          = '1.2.0'
   s.summary          = 'AppLovin MAX mediation for the prebid_mobile_sdk Flutter plugin.'
   s.description      = <<-DESC
 Optional companion to prebid_mobile_sdk that competes Prebid demand inside the
@@ -20,6 +20,10 @@ AppLovin MAX SDK.
   s.source_files = 'prebid_mobile_sdk_max/Sources/prebid_mobile_sdk_max/**/*.swift'
   s.dependency 'Flutter'
   # Brings in PrebidMobile + AppLovinSDK transitively.
+  # 3.4.1 is the last Prebid iOS release on CocoaPods trunk, which has been
+  # read-only since December 2, 2026: later releases ship through Swift
+  # Package Manager only (Package.swift asks for 3.5.0 or newer). The sources
+  # build against both.
   s.dependency 'PrebidMobileMAXAdapters', '~> 3.4', '>= 3.4.1'
   s.platform = :ios, '15.0'
 

@@ -325,6 +325,8 @@ internal class PrebidMobileHostApiImpl(
     }
 
     // External User IDs
+    // Prebid 3.5's bulk setter replaces the list under one lock.
+    @Suppress("DEPRECATION")
     override fun setExternalUserIds(userIds: List<ExternalUserIdData>) {
         val ids = userIds.map { data ->
             val uniqueIds = data.uids.filterNotNull().map { uid ->
@@ -339,9 +341,12 @@ internal class PrebidMobileHostApiImpl(
                 setMm(data.mm?.toInt())
             }
         }
-        TargetingParams.setExternalUserIds(ArrayList(ids))
+        TargetingParams.setExternalUserIds(ids)
     }
 
+    // Deprecated in Prebid 3.5 (removed in 4.0) without a replacement for the
+    // static ids alone: getExtendedIds() adds SharedID and the providers' ids.
+    @Suppress("DEPRECATION")
     override fun getExternalUserIds(): List<ExternalUserIdData> =
         TargetingParams.getExternalUserIds().orEmpty().map { it.toData() }
 
@@ -365,7 +370,7 @@ internal class PrebidMobileHostApiImpl(
         entries.mapNotNull { (k, v) -> if (k != null && v != null) k to v else null }.toMap()
 
     override fun clearExternalUserIds() {
-        TargetingParams.setExternalUserIds(null)
+        TargetingParams.clearExternalUserIds()
     }
 
     override fun getTimeoutMillis(): Long = PrebidMobile.getTimeoutMillis().toLong()

@@ -8,6 +8,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import org.prebid.mobile.PrebidMobile
+import org.prebid.mobile.api.plugin.PluginCapability
 
 class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,12 +31,12 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "register" -> {
-                    PrebidMobile.registerPluginRenderer(customRenderer)
+                    PrebidMobile.registerPlugin(customRenderer, PluginCapability.RENDERER)
                     result.success(null)
                 }
 
                 "unregister" -> {
-                    PrebidMobile.unregisterPluginRenderer(customRenderer)
+                    PrebidMobile.unregisterPlugin(customRenderer, PluginCapability.RENDERER)
                     result.success(null)
                 }
 

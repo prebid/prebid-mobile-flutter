@@ -1,6 +1,6 @@
 name: prebid_mobile_sdk_gam
 description: "Google Ad Manager (GAM) rendering for prebid_mobile_sdk, via Prebid's GAM event handlers. Optional companion package."
-version: 1.1.0
+version: 1.2.0
 homepage: https://github.com/prebid/prebid-mobile-flutter
 repository: https://github.com/prebid/prebid-mobile-flutter/tree/main/packages/prebid_mobile_sdk_gam
 issue_tracker: https://github.com/prebid/prebid-mobile-flutter/issues
@@ -24,7 +24,7 @@ dependencies:
     sdk: flutter
   # Core Prebid plugin. Inside the pub workspace this resolves to the local
   # packages/prebid_mobile_sdk.
-  prebid_mobile_sdk: ^1.1.0
+  prebid_mobile_sdk: ^1.2.0
 
 dev_dependencies:
   flutter_test:

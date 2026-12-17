@@ -158,8 +158,8 @@ internal class GamNativePlatformView(
 
         val loader = buildAdLoader()
         if (!PrebidMobile.isSdkInitialized()) {
-            // Prebid Android drops a fetch made before initialization without
-            // calling back, which would also hold back the GAM request.
+            // Skip Prebid before initialization: Prebid Android 3.4 dropped
+            // the fetch without calling back, holding back the GAM request.
             send("fetchDemandFailed", PluginErrors.NOT_INITIALIZED_CODE)
             loader.loadAd(adRequest)
         } else {

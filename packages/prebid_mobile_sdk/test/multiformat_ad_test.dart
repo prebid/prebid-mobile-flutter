@@ -102,6 +102,11 @@ void main() {
           exp: 300,
           topBidFiltered: true,
           events: {'ext.prebid.events.win': 'https://win', 'x': null},
+          price: 0.5,
+          currency: 'USD',
+          creativeId: 'crid-1',
+          adId: 'adid-1',
+          requestId: 'req-1',
         ),
       );
       final r = await PrebidMultiformatAd(
@@ -116,6 +121,11 @@ void main() {
       expect(r.events, {'ext.prebid.events.win': 'https://win'});
       expect(r.expiresAt, r.receivedAt!.add(const Duration(seconds: 300)));
       expect(r.isExpired, isFalse);
+      expect((r.price, r.currency), (0.5, 'USD'));
+      expect(
+        (r.creativeId, r.adId, r.requestId),
+        ('crid-1', 'adid-1', 'req-1'),
+      );
     });
 
     test('an empty result has no keywords, no events, no filtering', () async {
@@ -127,6 +137,7 @@ void main() {
       expect(r.targetingKeywords, isNull);
       expect(r.events, isEmpty);
       expect(r.topBidFiltered, isFalse);
+      expect((r.price, r.currency, r.requestId), (null, null, null));
     });
   });
 

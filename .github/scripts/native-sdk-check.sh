@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Compares the newest Prebid Mobile releases (Maven Central for Android,
-# CocoaPods trunk for iOS) with tool/compatibility.json, and opens
+# Compares the newest Prebid Mobile releases (Maven Central for Android, the
+# prebid-mobile-ios tags for iOS) with tool/compatibility.json, and opens
 # or updates a GitHub issue when a package is behind.
 #
 #   .github/scripts/native-sdk-check.sh            report, and open/update the issue (needs gh + GH_TOKEN)
@@ -24,10 +24,13 @@ maven_latest() {
     grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -1
 }
 
-# Newest stable version on CocoaPods trunk (no pre-release suffix).
-pod_latest() {
-  curl -fsSL "https://trunk.cocoapods.org/api/v1/pods/$1" |
-    jq -r '.versions[].name' | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -1
+# Newest stable Prebid iOS release: the highest plain version tag of the
+# repository Package.swift points at (one tag for the SDK and its adapters).
+# Not CocoaPods trunk: it has been read-only since December 2, 2026, and its
+# last Prebid release is 3.4.1.
+ios_latest() {
+  git ls-remote --tags --refs https://github.com/prebid/prebid-mobile-ios.git |
+    sed 's:.*refs/tags/::' | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -1
 }
 
 # True when $2 is a newer version than $1.
@@ -37,13 +40,13 @@ is_newer() {
 
 rows=()
 behind=()
+latest_ios=$(ios_latest)
 for name in $(jq -r '.packages | keys_unsorted[]' "$compat"); do
   artifact=$(jq -r ".packages.\"$name\".android" "$compat")
   pod=$(jq -r ".packages.\"$name\".ios" "$compat")
   android=$(jq -r ".packages.\"$name\".releases[0].prebidAndroid" "$compat")
   ios=$(jq -r ".packages.\"$name\".releases[0].prebidIos.min" "$compat")
   latest_android=$(maven_latest "$artifact")
-  latest_ios=$(pod_latest "$pod")
 
   mark_android=$android
   if is_newer "$android" "$latest_android"; then
@@ -83,7 +86,7 @@ every package to the same version once all of them are out.
 
 - [ ] Read the release notes for breaking changes and new APIs worth exposing
 - [ ] \`packages/*/android/build.gradle.kts\`: the \`org.prebid:*\` versions
-- [ ] \`packages/*/ios/*.podspec\` and \`packages/*/ios/*/Package.swift\`: the Prebid iOS minimum
+- [ ] \`packages/*/ios/*/Package.swift\`: the Prebid iOS minimum (the podspecs stay on 3.4.1, the last release on CocoaPods trunk, so the Swift code must still build against it)
 - [ ] \`tool/compatibility.json\`: a new entry per package, then \`dart run melos run compatibility\`
 - [ ] Bump the package versions and add CHANGELOG entries
 - [ ] Run the example on Android and iOS

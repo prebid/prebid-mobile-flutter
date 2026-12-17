@@ -111,6 +111,11 @@ final class GamBannerPlatformView: NSObject, FlutterPlatformView, PrebidMobile.B
         // `videoParameters` is get-only: configure it in place. An explicit
         // `placement` here overrides `videoPlacementType`.
         applyVideoParameters(args["videoParameters"], to: bannerView.videoParameters)
+        // Prebid 3.5 (Swift Package Manager); CocoaPods' Prebid 3.4 has neither.
+        #if SWIFT_PACKAGE
+            if let isMuted = args["isMuted"] as? Bool { bannerView.isMuted = isMuted }
+            if let visible = args["isSoundButtonVisible"] as? Bool { bannerView.isSoundButtonVisible = visible }
+        #endif
         if let pbAdSlot = pbAdSlot { bannerView.adUnitConfig.setPbAdSlot(pbAdSlot) }
         if let impOrtbConfig = impOrtbConfig { bannerView.setImpORTBConfig(impOrtbConfig) }
         if let config = args["globalOrtbConfig"] as? String { bannerView.setGlobalORTBConfig(config) }

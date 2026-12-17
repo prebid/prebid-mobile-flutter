@@ -9,7 +9,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import org.prebid.mobile.AdSize
 import org.prebid.mobile.ResultCode
+import org.prebid.mobile.Signals
+import org.prebid.mobile.VideoParameters
 
 // Shared by the core package and the GAM package; tool/check_copies.sh
 // keeps the copies identical.
@@ -108,7 +111,41 @@ internal fun ResultCode.toDartCode(): String = when (this) {
 
     ResultCode.INVALID_PREBID_REQUEST_OBJECT -> "prebidInvalidRequest"
 
+    // Prebid 3.5: a fetch before initialization fails instead of hanging.
+    // Named like the plugin's own not-initialized result.
+    ResultCode.SDK_NOT_INITIALIZED -> "prebidSdkNotInitialized"
+
     // A code added by a newer Prebid the app resolves to: without this
     // branch, Kotlin throws NoWhenBranchMatchedException in the callback.
     else -> "prebidUnknownError"
+}
+
+/**
+ * A banner's `VideoParameters.toMap()` (its creation params) as Prebid video
+ * parameters, for `BannerView.setVideoParameters` (Prebid 3.5). Null without
+ * the map; absent keys keep the SDK defaults.
+ */
+internal fun bannerVideoParametersFrom(raw: Any?): VideoParameters? {
+    val m = raw as? Map<*, *> ?: return null
+    fun int(key: String) = (m[key] as? Number)?.toInt()
+    fun ints(key: String) = (m[key] as? List<*>)?.mapNotNull { (it as? Number)?.toInt() }
+
+    val vp = VideoParameters((m["mimes"] as? List<*>)?.filterIsInstance<String>().orEmpty())
+    ints("protocols")?.let { list -> vp.protocols = list.map { Signals.Protocols(it) } }
+    ints("playbackMethods")?.let { list -> vp.playbackMethod = list.map { Signals.PlaybackMethod(it) } }
+    ints("api")?.let { list -> vp.api = list.map { Signals.Api(it) } }
+    ints("battr")?.let { list -> vp.battr = list.map { Signals.CreativeAttribute(it) } }
+    int("placement")?.let { vp.placement = Signals.Placement(it) }
+    int("plcmt")?.let { vp.plcmt = Signals.Plcmt(it) }
+    int("startDelay")?.let { vp.startDelay = Signals.StartDelay(it) }
+    int("linearity")?.let { vp.linearity = it }
+    int("maxDuration")?.let { vp.maxDuration = it }
+    int("minDuration")?.let { vp.minDuration = it }
+    int("maxBitrate")?.let { vp.maxBitrate = it }
+    int("minBitrate")?.let { vp.minBitrate = it }
+    (m["skippable"] as? Boolean)?.let { vp.skippable = it }
+    val width = int("width")
+    val height = int("height")
+    if (width != null && height != null) vp.adSize = AdSize(width, height)
+    return vp
 }

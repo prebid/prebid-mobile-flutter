@@ -1300,7 +1300,17 @@ data class MultiformatBidResult (
   /** "banner", "video", or "native" */
   val winningFormat: String? = null,
   val targetingKeywords: Map<String?, String?>? = null,
-  val nativeAdCacheId: String? = null
+  val nativeAdCacheId: String? = null,
+  /**
+   * Prebid 3.5: the attached bid's net price (`bid.price`), its currency
+   * (`cur`), creative ID (`crid`) and ad ID (`adid`); null without a bid.
+   * [requestId] is the response's `id`. All null on iOS with CocoaPods.
+   */
+  val price: Double? = null,
+  val currency: String? = null,
+  val creativeId: String? = null,
+  val adId: String? = null,
+  val requestId: String? = null
 )
  {
   companion object {
@@ -1312,7 +1322,12 @@ data class MultiformatBidResult (
       val winningFormat = pigeonVar_list[4] as String?
       val targetingKeywords = pigeonVar_list[5] as Map<String?, String?>?
       val nativeAdCacheId = pigeonVar_list[6] as String?
-      return MultiformatBidResult(resultCode, events, exp, topBidFiltered, winningFormat, targetingKeywords, nativeAdCacheId)
+      val price = pigeonVar_list[7] as Double?
+      val currency = pigeonVar_list[8] as String?
+      val creativeId = pigeonVar_list[9] as String?
+      val adId = pigeonVar_list[10] as String?
+      val requestId = pigeonVar_list[11] as String?
+      return MultiformatBidResult(resultCode, events, exp, topBidFiltered, winningFormat, targetingKeywords, nativeAdCacheId, price, currency, creativeId, adId, requestId)
     }
   }
   fun toList(): List<Any?> {
@@ -1324,6 +1339,11 @@ data class MultiformatBidResult (
       winningFormat,
       targetingKeywords,
       nativeAdCacheId,
+      price,
+      currency,
+      creativeId,
+      adId,
+      requestId,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1334,7 +1354,7 @@ data class MultiformatBidResult (
       return true
     }
     val other = other as MultiformatBidResult
-    return PrebidApiPigeonUtils.deepEquals(this.resultCode, other.resultCode) && PrebidApiPigeonUtils.deepEquals(this.events, other.events) && PrebidApiPigeonUtils.deepEquals(this.exp, other.exp) && PrebidApiPigeonUtils.deepEquals(this.topBidFiltered, other.topBidFiltered) && PrebidApiPigeonUtils.deepEquals(this.winningFormat, other.winningFormat) && PrebidApiPigeonUtils.deepEquals(this.targetingKeywords, other.targetingKeywords) && PrebidApiPigeonUtils.deepEquals(this.nativeAdCacheId, other.nativeAdCacheId)
+    return PrebidApiPigeonUtils.deepEquals(this.resultCode, other.resultCode) && PrebidApiPigeonUtils.deepEquals(this.events, other.events) && PrebidApiPigeonUtils.deepEquals(this.exp, other.exp) && PrebidApiPigeonUtils.deepEquals(this.topBidFiltered, other.topBidFiltered) && PrebidApiPigeonUtils.deepEquals(this.winningFormat, other.winningFormat) && PrebidApiPigeonUtils.deepEquals(this.targetingKeywords, other.targetingKeywords) && PrebidApiPigeonUtils.deepEquals(this.nativeAdCacheId, other.nativeAdCacheId) && PrebidApiPigeonUtils.deepEquals(this.price, other.price) && PrebidApiPigeonUtils.deepEquals(this.currency, other.currency) && PrebidApiPigeonUtils.deepEquals(this.creativeId, other.creativeId) && PrebidApiPigeonUtils.deepEquals(this.adId, other.adId) && PrebidApiPigeonUtils.deepEquals(this.requestId, other.requestId)
   }
 
   override fun hashCode(): Int {
@@ -1346,10 +1366,15 @@ data class MultiformatBidResult (
     result = 31 * result + PrebidApiPigeonUtils.deepHash(this.winningFormat)
     result = 31 * result + PrebidApiPigeonUtils.deepHash(this.targetingKeywords)
     result = 31 * result + PrebidApiPigeonUtils.deepHash(this.nativeAdCacheId)
+    result = 31 * result + PrebidApiPigeonUtils.deepHash(this.price)
+    result = 31 * result + PrebidApiPigeonUtils.deepHash(this.currency)
+    result = 31 * result + PrebidApiPigeonUtils.deepHash(this.creativeId)
+    result = 31 * result + PrebidApiPigeonUtils.deepHash(this.adId)
+    result = 31 * result + PrebidApiPigeonUtils.deepHash(this.requestId)
     return result
   }
   override fun toString(): String {
-    return "MultiformatBidResult(resultCode=$resultCode, events=$events, exp=$exp, topBidFiltered=$topBidFiltered, winningFormat=$winningFormat, targetingKeywords=$targetingKeywords, nativeAdCacheId=$nativeAdCacheId)"
+    return "MultiformatBidResult(resultCode=$resultCode, events=$events, exp=$exp, topBidFiltered=$topBidFiltered, winningFormat=$winningFormat, targetingKeywords=$targetingKeywords, nativeAdCacheId=$nativeAdCacheId, price=$price, currency=$currency, creativeId=$creativeId, adId=$adId, requestId=$requestId)"
   }
 }
 
@@ -2683,6 +2708,19 @@ interface TargetingHostApi {
   fun getDeviceAccessConsent(): Boolean?
   /** Whether the consent signals allow reading device data (TCF purpose 1). */
   fun isAllowedAccessDeviceData(): Boolean
+  /**
+   * Prebid 3.5: when true and GDPR is known not to apply, TCF purpose 1 no
+   * longer governs device data access. iOS with CocoaPods (Prebid 3.4):
+   * the setter does nothing and the getter returns false.
+   */
+  fun setTrustGDPRApplies(value: Boolean)
+  fun getTrustGDPRApplies(): Boolean
+  /**
+   * Static external user IDs, SharedID when enabled, and IDs from registered
+   * native identity providers where supported, each as a JSON object string.
+   * Prebid merges IDs from user.ext or ORTB config when building a request.
+   */
+  fun getExtendedIds(): List<String>
   fun setUSPrivacyString(value: String?)
   fun getUSPrivacyString(): String?
   fun addUserKeyword(keyword: String)
@@ -2933,6 +2971,54 @@ interface TargetingHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.isAllowedAccessDeviceData())
+            } catch (exception: Throwable) {
+              PrebidApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.setTrustGDPRApplies$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val valueArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setTrustGDPRApplies(valueArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PrebidApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.getTrustGDPRApplies$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getTrustGDPRApplies())
+            } catch (exception: Throwable) {
+              PrebidApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.getExtendedIds$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getExtendedIds())
             } catch (exception: Throwable) {
               PrebidApiPigeonUtils.wrapError(exception)
             }

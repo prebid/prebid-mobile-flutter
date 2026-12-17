@@ -4,6 +4,35 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - Unreleased
+
+### Added
+
+- `PrebidGamBannerAd` / `PrebidGamPreloadedBannerAd`: `isMuted` and
+  `isSoundButtonVisible` for outstream video creatives (Prebid 3.5; ignored
+  on iOS with CocoaPods, which stays on Prebid 3.4.1).
+
+### Changed
+
+- Requires `prebid_mobile_sdk` 1.2.0 or later.
+- Android: Prebid Mobile SDK 3.5.0 (was 3.4.1;
+  [release notes](https://github.com/prebid/prebid-mobile-android/releases/tag/3.5.0)).
+- iOS: with Swift Package Manager, Prebid Mobile SDK 3.5.0 or later (was
+  3.4.1 or later;
+  [release notes](https://github.com/prebid/prebid-mobile-ios/releases/tag/3.5.0)).
+  With CocoaPods it stays 3.4.1: Prebid iOS is no longer published there
+  (CocoaPods trunk has been read-only since December 2, 2026). The plugin
+  builds against both.
+- Android: a banner's `videoParameters` now reach the bid request; they
+  were iOS only, because Prebid Android's `BannerView` had no setter before
+  3.5.
+
+### Fixed
+
+- Banners record the Google Ad Manager impression when GAM's own ad wins
+  (Prebid 3.5.0: on Android, and on iOS with Swift Package Manager). Ad
+  Manager didn't count it before.
+
 ## [1.1.0] - 2026-10-30
 
 ### Added

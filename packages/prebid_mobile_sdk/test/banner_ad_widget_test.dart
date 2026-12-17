@@ -44,6 +44,8 @@ void main() {
             autoLoad: false,
             refreshIntervalSeconds: 30,
             videoPlacementType: VideoPlacementType.inFeed,
+            isMuted: true,
+            isSoundButtonVisible: false,
           ),
         ),
       );
@@ -67,6 +69,8 @@ void main() {
         },
         'impOrtbConfig': '{"ext":{}}',
         'videoPlacementType': 'inFeed',
+        'isMuted': true,
+        'isSoundButtonVisible': false,
       });
       expect(slot(tester), const Size(320, 50));
     }, variant: _ios);

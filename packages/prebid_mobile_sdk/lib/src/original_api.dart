@@ -23,6 +23,11 @@ class PrebidBidResponse {
     this.topBidFiltered = false,
     this.events = const {},
     this.receivedAt,
+    this.price,
+    this.currency,
+    this.creativeId,
+    this.adId,
+    this.requestId,
   });
 
   /// The Prebid result code, the same string on Android and iOS. One of
@@ -48,6 +53,25 @@ class PrebidBidResponse {
 
   /// The winning bid's event URLs; see [PrebidMultiformatBidResponse.events].
   final Map<String, String> events;
+
+  /// The winning bid's net price (OpenRTB `bid.price`, the exact CPM) in
+  /// [currency], or `null` when no bid won; see
+  /// [PrebidMultiformatBidResponse.price]. Prebid 3.5: `null` on iOS with
+  /// CocoaPods.
+  final double? price;
+
+  /// The ISO-4217 currency of [price] (the response's `cur`), or `null`.
+  final String? currency;
+
+  /// The winning bid's creative ID (`crid`), or `null`.
+  final String? creativeId;
+
+  /// The winning bid's ad ID (`adid`), or `null`.
+  final String? adId;
+
+  /// The ID of this bid request (the response's `id`), or `null`; see
+  /// [PrebidMultiformatBidResponse.requestId].
+  final String? requestId;
 
   /// Whether the auction returned a winning bid.
   bool get isSuccess => resultCode == 'prebidDemandFetchSuccess';
@@ -81,6 +105,11 @@ class PrebidBidResponse {
     'topBidFiltered': topBidFiltered,
     'events': events,
     'receivedAt': receivedAt,
+    'price': price,
+    'currency': currency,
+    'creativeId': creativeId,
+    'adId': adId,
+    'requestId': requestId,
   };
 
   @override
@@ -132,6 +161,11 @@ PrebidBidResponse _bidResponse(PrebidMultiformatBidResponse r) =>
       topBidFiltered: r.topBidFiltered,
       events: r.events,
       receivedAt: r.receivedAt,
+      price: r.price,
+      currency: r.currency,
+      creativeId: r.creativeId,
+      adId: r.adId,
+      requestId: r.requestId,
     );
 
 /// A banner ad unit for the **Original API** integration: Prebid runs the
@@ -447,6 +481,11 @@ class PrebidNativeAdUnit with _AutoRefresh {
     topBidFiltered: r.topBidFiltered,
     events: r.events,
     receivedAt: r.receivedAt,
+    price: r.price,
+    currency: r.currency,
+    creativeId: r.creativeId,
+    adId: r.adId,
+    requestId: r.requestId,
     nativeAdCacheId: r.nativeAdCacheId,
   );
 }
@@ -461,6 +500,11 @@ class PrebidNativeBidResponse extends PrebidBidResponse {
     super.topBidFiltered,
     super.events,
     super.receivedAt,
+    super.price,
+    super.currency,
+    super.creativeId,
+    super.adId,
+    super.requestId,
     this.nativeAdCacheId,
   });
 

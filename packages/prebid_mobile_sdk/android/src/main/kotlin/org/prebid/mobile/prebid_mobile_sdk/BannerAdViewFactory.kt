@@ -156,8 +156,9 @@ internal class BannerAdSession(
             AdPosition.values().firstOrNull { it.value == pos }
                 ?.let { bannerView.setAdPosition(it) }
         }
-        // params["videoParameters"]: iOS only; Prebid Android's BannerView has
-        // no video-parameters setter.
+        bannerVideoParametersFrom(params["videoParameters"])?.let { bannerView.videoParameters = it }
+        (params["isMuted"] as? Boolean)?.let { bannerView.setIsMuted(it) }
+        (params["isSoundButtonVisible"] as? Boolean)?.let { bannerView.setIsSoundButtonVisible(it) }
         impOrtbConfig?.let { bannerView.setImpOrtbConfig(it) }
         (params["globalOrtbConfig"] as? String)?.let { bannerView.setGlobalOrtbConfig(it) }
 
@@ -244,8 +245,8 @@ internal class BannerAdSession(
     }
 
     private fun load() {
-        // Prebid drops a request made before the SDK has initialized without
-        // calling back; report it instead.
+        // A request made before the SDK has initialized fails up front, as on
+        // every ad: Prebid Android 3.4 dropped it without calling back.
         if (!PrebidMobile.isSdkInitialized()) {
             methodChannel.invokeMethod("onAdFailed", mapOf("error" to PluginErrors.NOT_INITIALIZED))
             return

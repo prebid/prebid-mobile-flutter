@@ -187,6 +187,11 @@ final class BannerAdSession: NSObject, BannerViewDelegate, BannerViewVideoPlayba
         if let raw = args["videoParameters"] as? [String: Any] {
             applyVideoParameters(raw, to: bannerView.videoParameters)
         }
+        // Prebid 3.5 (Swift Package Manager); CocoaPods' Prebid 3.4 has neither.
+        #if SWIFT_PACKAGE
+            if let isMuted = args["isMuted"] as? Bool { bannerView.isMuted = isMuted }
+            if let visible = args["isSoundButtonVisible"] as? Bool { bannerView.isSoundButtonVisible = visible }
+        #endif
         if let impOrtbConfig = impOrtbConfig { bannerView.setImpORTBConfig(impOrtbConfig) }
         if let globalOrtbConfig = args["globalOrtbConfig"] as? String {
             bannerView.setGlobalORTBConfig(globalOrtbConfig)

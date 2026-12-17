@@ -5,13 +5,16 @@ import io.flutter.plugin.common.BinaryMessenger
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import org.json.JSONObject
 import org.mockito.Mockito.mock
 import org.prebid.mobile.TargetingParams
 
 /**
  * The external user IDs through the host API: Pigeon data to Prebid's
- * `ExternalUserId` and back. Prebid keeps them in a static map, cleared after
- * each test.
+ * `ExternalUserId` and back, and the extended IDs a request carries. Prebid
+ * keeps them (and the trust-GDPR flag) in static state, reset after each test.
  */
 internal class ExternalUserIdsTest {
     private val api = PrebidMobileHostApiImpl(
@@ -20,9 +23,44 @@ internal class ExternalUserIdsTest {
         releaseAds = {},
     )
 
+    private val targeting = TargetingHostApiImpl(mock(Context::class.java))
+
     @AfterTest
     fun clearIds() {
-        TargetingParams.setExternalUserIds(null)
+        TargetingParams.clearExternalUserIds()
+        TargetingParams.setTrustGDPRApplies(false)
+    }
+
+    @Test
+    fun extendedIds_listTheStaticIdsAsTheirRequestJson() {
+        api.setExternalUserIds(
+            listOf(
+                ExternalUserIdData(
+                    source = "uidapi.com",
+                    uids = listOf(UserUniqueIdData(id = "uid2-abc", atype = 3)),
+                ),
+            ),
+        )
+
+        val ids = targeting.getExtendedIds().map(::JSONObject)
+
+        assertEquals(1, ids.size)
+        assertEquals("uidapi.com", ids[0].getString("source"))
+        val uid = ids[0].getJSONArray("uids").getJSONObject(0)
+        assertEquals("uid2-abc", uid.getString("id"))
+        assertEquals(3, uid.getInt("atype"))
+    }
+
+    @Test
+    fun extendedIds_areEmptyWithoutIds() {
+        assertEquals(emptyList(), targeting.getExtendedIds())
+    }
+
+    @Test
+    fun trustGDPRApplies_roundTrips() {
+        assertFalse(targeting.getTrustGDPRApplies())
+        targeting.setTrustGDPRApplies(true)
+        assertTrue(targeting.getTrustGDPRApplies())
     }
 
     @Test
@@ -76,6 +114,24 @@ internal class ExternalUserIdsTest {
         )
 
         assertEquals(listOf("b.com"), api.getExternalUserIds().map { it.source })
+    }
+
+    @Test
+    fun setExternalUserIds_keepsTheLastIdOfEachSource() {
+        api.setExternalUserIds(
+            listOf(
+                ExternalUserIdData(source = "a.com", uids = listOf(UserUniqueIdData(id = "old", atype = 1))),
+                ExternalUserIdData(source = "b.com", uids = listOf(UserUniqueIdData(id = "b", atype = 1))),
+                ExternalUserIdData(source = "a.com", uids = listOf(UserUniqueIdData(id = "new", atype = 1))),
+            ),
+        )
+
+        val ids = api.getExternalUserIds()
+        assertEquals(2, ids.size)
+        assertEquals(
+            mapOf("a.com" to "new", "b.com" to "b"),
+            ids.associate { it.source to it.uids.single()?.id },
+        )
     }
 
     @Test
