@@ -126,8 +126,12 @@ internal class ExternalUserIdsTest {
             ),
         )
 
-        val ids = api.getExternalUserIds().associate { it.source to it.uids.single()?.id }
-        assertEquals(mapOf("a.com" to "new", "b.com" to "b"), ids)
+        val ids = api.getExternalUserIds()
+        assertEquals(2, ids.size)
+        assertEquals(
+            mapOf("a.com" to "new", "b.com" to "b"),
+            ids.associate { it.source to it.uids.single()?.id },
+        )
     }
 
     @Test
