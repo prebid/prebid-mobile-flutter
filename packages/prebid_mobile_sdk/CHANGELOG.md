@@ -8,9 +8,10 @@ All notable changes to this package are documented here. The format follows
 
 ### Added
 
-APIs from Prebid Mobile SDK 3.5. On iOS they need Swift Package Manager:
-with CocoaPods the app gets Prebid 3.4.1, where they do nothing or return
-`null`.
+APIs added alongside the Prebid Mobile SDK 3.5 upgrade. On iOS, Swift
+Package Manager uses Prebid 3.5 and CocoaPods uses Prebid 3.4.1, where the
+trust flag and the banner sound settings do nothing and the bid's price and
+IDs are `null`.
 
 - `PrebidTargeting.setTrustGDPRApplies` / `getTrustGDPRApplies`: when GDPR
   is known not to apply, Prebid reads device data without looking at TCF
@@ -19,9 +20,10 @@ with CocoaPods the app gets Prebid 3.4.1, where they do nothing or return
 - `price`, `currency`, `creativeId`, `adId` and `requestId` on the Original
   API responses (`PrebidBidResponse` and its subclasses,
   `PrebidMultiformatBidResponse`): the winning bid's net price and IDs.
-- `PrebidTargeting.getExtendedIds()`: the `user.eids` entries a bid request
-  carries (external user IDs, SharedID, the native SDK's identity
-  providers), as JSON. With CocoaPods it lists the IDs Prebid 3.4 sends.
+- `PrebidTargeting.getExtendedIds()`: static external user IDs and SharedID
+  when enabled, as JSON. Prebid 3.5 also includes IDs from registered
+  native identity providers. Prebid merges IDs from `setUserExt` or ORTB
+  config when building the request.
 - `PrebidBannerAd` / `PrebidPreloadedBannerAd`: `isMuted` and
   `isSoundButtonVisible` for outstream video creatives.
 
@@ -41,10 +43,8 @@ with CocoaPods the app gets Prebid 3.4.1, where they do nothing or return
 - Android: a banner's `videoParameters` now reach the bid request; they
   were iOS only, because Prebid Android's `BannerView` had no setter before
   3.5.
-- iOS with Swift Package Manager: external user IDs use Prebid 3.5's
-  `addExternalUserId` / `clearExternalUserIds` instead of the deprecated
-  `setExternalUserIds`. As on Android, of two IDs with one source the last
-  is kept.
+- iOS: when several external user IDs have the same source, the last is
+  kept, as on Android.
 
 ### Fixed
 

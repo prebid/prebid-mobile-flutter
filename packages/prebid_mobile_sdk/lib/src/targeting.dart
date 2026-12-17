@@ -418,16 +418,17 @@ class PrebidTargeting {
   // Extended IDs (user.eids)
   // ---------------------------------------------------------------------------
 
-  /// The `user.eids` entries Prebid adds to bid requests, in request order,
-  /// each as its OpenRTB JSON object (`source`, `uids`, …): the IDs from
-  /// [PrebidMobile.setExternalUserIds], then the SharedID when
-  /// [PrebidMobile.setSendSharedId] is on, then the IDs of any identity
-  /// provider registered with the native SDK. Useful to check what a request
-  /// will carry.
+  /// The SDK-managed external user IDs as OpenRTB JSON objects
+  /// (`source`, `uids`, …). The list starts with IDs from
+  /// [PrebidMobile.setExternalUserIds], followed by SharedID when
+  /// [PrebidMobile.setSendSharedId] is on and IDs from registered native
+  /// identity providers.
   ///
-  /// Prebid 3.5 on Android and on iOS with Swift Package Manager. With
-  /// CocoaPods (Prebid 3.4), which has no identity providers, it lists the
-  /// IDs and SharedID that Prebid 3.4 sends.
+  /// Prebid merges IDs supplied through [setUserExt] or ORTB config
+  /// separately when building a bid request.
+  ///
+  /// With CocoaPods (Prebid 3.4), the list contains static IDs and SharedID
+  /// when enabled. Native identity providers require Prebid 3.5.
   static Future<List<Map<String, Object?>>> getExtendedIds() async {
     final jsons = await api.getExtendedIds();
     return [

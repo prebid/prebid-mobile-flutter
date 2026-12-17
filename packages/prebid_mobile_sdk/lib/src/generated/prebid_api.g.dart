@@ -3204,8 +3204,9 @@ class TargetingHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
-  /// The `user.eids` entries Prebid adds to bid requests, each as a JSON
-  /// object string, in request order.
+  /// Static external user IDs, SharedID when enabled, and IDs from registered
+  /// native identity providers where supported, each as a JSON object string.
+  /// Prebid merges IDs from user.ext or ORTB config when building a request.
   Future<List<String>> getExtendedIds() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.getExtendedIds$pigeonVar_messageChannelSuffix';

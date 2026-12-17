@@ -40,8 +40,8 @@ final class TargetingHostApiImpl: TargetingHostApi {
         #if SWIFT_PACKAGE
             let jsons = Targeting.shared.getExtendedIds().map { $0.toJSONDictionary() }
         #else
-            // What Prebid 3.4 sends in `user.eids`: the static ids, then
-            // SharedID when it is sent.
+            // Prebid 3.4's SDK-managed IDs: the static IDs, then SharedID
+            // when enabled.
             var jsons = Targeting.shared.getExternalUserIds() ?? []
             if Targeting.shared.sendSharedId { jsons.append(Targeting.shared.sharedId.toJSONDictionary()) }
         #endif

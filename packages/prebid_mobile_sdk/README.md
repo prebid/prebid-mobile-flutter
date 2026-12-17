@@ -191,9 +191,14 @@ await PrebidMobile.setExternalUserIds([
   ExternalUserId(source: 'sharedid.org', identifier: 'shared-xyz', atype: 1),
 ]);
 
-// Every `user.eids` entry the next bid request will carry, as JSON.
 final eids = await PrebidTargeting.getExtendedIds();
 ```
+
+`getExtendedIds()` returns static external user IDs, SharedID when enabled,
+and IDs from registered native identity providers as OpenRTB JSON objects.
+With CocoaPods (Prebid 3.4), it returns the static IDs and SharedID when enabled.
+Prebid merges IDs supplied through `setUserExt` or ORTB config separately when
+it builds the bid request.
 
 ### 6. Configure Privacy
 

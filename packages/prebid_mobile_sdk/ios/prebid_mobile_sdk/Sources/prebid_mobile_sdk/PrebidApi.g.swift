@@ -2547,8 +2547,9 @@ protocol TargetingHostApi {
   /// the setter does nothing and the getter returns false.
   func setTrustGDPRApplies(value: Bool) throws
   func getTrustGDPRApplies() throws -> Bool
-  /// The `user.eids` entries Prebid adds to bid requests, each as a JSON
-  /// object string, in request order.
+  /// Static external user IDs, SharedID when enabled, and IDs from registered
+  /// native identity providers where supported, each as a JSON object string.
+  /// Prebid merges IDs from user.ext or ORTB config when building a request.
   func getExtendedIds() throws -> [String]
   func setUSPrivacyString(value: String?) throws
   func getUSPrivacyString() throws -> String?
@@ -2807,8 +2808,9 @@ class TargetingHostApiSetup {
     } else {
       getTrustGDPRAppliesChannel.setMessageHandler(nil)
     }
-    /// The `user.eids` entries Prebid adds to bid requests, each as a JSON
-    /// object string, in request order.
+    /// Static external user IDs, SharedID when enabled, and IDs from registered
+    /// native identity providers where supported, each as a JSON object string.
+    /// Prebid merges IDs from user.ext or ORTB config when building a request.
     let getExtendedIdsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.getExtendedIds\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       getExtendedIdsChannel.setMessageHandler { _, reply in

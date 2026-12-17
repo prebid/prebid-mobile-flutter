@@ -2716,8 +2716,9 @@ interface TargetingHostApi {
   fun setTrustGDPRApplies(value: Boolean)
   fun getTrustGDPRApplies(): Boolean
   /**
-   * The `user.eids` entries Prebid adds to bid requests, each as a JSON
-   * object string, in request order.
+   * Static external user IDs, SharedID when enabled, and IDs from registered
+   * native identity providers where supported, each as a JSON object string.
+   * Prebid merges IDs from user.ext or ORTB config when building a request.
    */
   fun getExtendedIds(): List<String>
   fun setUSPrivacyString(value: String?)

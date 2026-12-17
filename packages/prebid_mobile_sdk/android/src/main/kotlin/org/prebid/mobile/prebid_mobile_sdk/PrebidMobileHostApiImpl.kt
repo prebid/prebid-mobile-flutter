@@ -325,6 +325,8 @@ internal class PrebidMobileHostApiImpl(
     }
 
     // External User IDs
+    // Prebid 3.5's bulk setter replaces the list under one lock.
+    @Suppress("DEPRECATION")
     override fun setExternalUserIds(userIds: List<ExternalUserIdData>) {
         val ids = userIds.map { data ->
             val uniqueIds = data.uids.filterNotNull().map { uid ->
@@ -339,10 +341,7 @@ internal class PrebidMobileHostApiImpl(
                 setMm(data.mm?.toInt())
             }
         }
-        // Replaces the whole list, as iOS does. Of two ids with one source,
-        // the last is kept.
-        TargetingParams.clearExternalUserIds()
-        ids.forEach(TargetingParams::addExternalUserId)
+        TargetingParams.setExternalUserIds(ids)
     }
 
     // Deprecated in Prebid 3.5 (removed in 4.0) without a replacement for the

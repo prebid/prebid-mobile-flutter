@@ -244,6 +244,18 @@ class ExternalUserIdsTests: XCTestCase {
         XCTAssertEqual(try api.getExternalUserIds(), [])
     }
 
+    func testSetExternalUserIdsKeepsTheLastIdOfEachSource() throws {
+        try api.setExternalUserIds(userIds: [
+            ExternalUserIdData(source: "a.com", uids: [UserUniqueIdData(id: "old", atype: 1)]),
+            ExternalUserIdData(source: "b.com", uids: [UserUniqueIdData(id: "b", atype: 1)]),
+            ExternalUserIdData(source: "a.com", uids: [UserUniqueIdData(id: "new", atype: 1)]),
+        ])
+
+        let ids = try api.getExternalUserIds()
+        XCTAssertEqual(ids.map(\.source), ["b.com", "a.com"])
+        XCTAssertEqual(ids.last?.uids.first??.id, "new")
+    }
+
     // Prebid 3.5's getExtendedIds() with Swift Package Manager; with
     // CocoaPods (Prebid 3.4) the plugin lists the same ids itself.
     func testExtendedIdsListTheStaticIdsAsTheirRequestJSON() throws {

@@ -117,6 +117,20 @@ internal class ExternalUserIdsTest {
     }
 
     @Test
+    fun setExternalUserIds_keepsTheLastIdOfEachSource() {
+        api.setExternalUserIds(
+            listOf(
+                ExternalUserIdData(source = "a.com", uids = listOf(UserUniqueIdData(id = "old", atype = 1))),
+                ExternalUserIdData(source = "b.com", uids = listOf(UserUniqueIdData(id = "b", atype = 1))),
+                ExternalUserIdData(source = "a.com", uids = listOf(UserUniqueIdData(id = "new", atype = 1))),
+            ),
+        )
+
+        val ids = api.getExternalUserIds().associate { it.source to it.uids.single()?.id }
+        assertEquals(mapOf("a.com" to "new", "b.com" to "b"), ids)
+    }
+
+    @Test
     fun clearExternalUserIds_removesEveryId() {
         api.setExternalUserIds(
             listOf(ExternalUserIdData(source = "a.com", uids = listOf(UserUniqueIdData(id = "1", atype = 1)))),

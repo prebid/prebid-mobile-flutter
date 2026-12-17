@@ -302,14 +302,13 @@ final class PrebidMobileHostApiImpl: PrebidMobileHostApi {
             eid.mm = data.mm.map { NSNumber(value: $0) }
             return eid
         }
-        #if SWIFT_PACKAGE
-            // Prebid 3.5 deprecates setExternalUserIds. Of two ids with one
-            // source, the last is kept.
-            Targeting.shared.clearExternalUserIds()
-            for externalId in externalIds { Targeting.shared.addExternalUserId(externalId) }
-        #else
-            Targeting.shared.setExternalUserIds(externalIds)
-        #endif
+        // Of several IDs with one source, keep the last, as Android does;
+        // the kept IDs stay in input order. The bulk setter (deprecated in
+        // Prebid 3.5) swaps the whole list at once, so an auction never
+        // sees it half set.
+        var seenSources = Set<String>()
+        let latestIds = externalIds.reversed().filter { seenSources.insert($0.source).inserted }
+        Targeting.shared.setExternalUserIds(Array(latestIds.reversed()))
     }
 
     func getExternalUserIds() throws -> [ExternalUserIdData] {
