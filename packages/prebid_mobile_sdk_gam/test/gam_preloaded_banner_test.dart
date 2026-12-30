@@ -28,6 +28,7 @@ void main() {
       height: 50,
       customTargeting: const {'k': 'v'},
       refreshIntervalSeconds: 30,
+      isMuted: false,
     ).load();
     final id = createdId();
     expect(plugin.argsOf('create'), {
@@ -41,6 +42,7 @@ void main() {
         'autoLoad': true,
         'refreshIntervalSeconds': 30,
         'customTargeting': {'k': 'v'},
+        'isMuted': false,
         'channelId': id,
       },
     });

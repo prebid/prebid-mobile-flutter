@@ -169,6 +169,8 @@ class PrebidBannerAd extends StatefulWidget {
     this.autoLoad = true,
     this.refreshIntervalSeconds,
     this.videoPlacementType,
+    this.isMuted,
+    this.isSoundButtonVisible,
     this.listener,
     this.videoListener,
   });
@@ -206,8 +208,8 @@ class PrebidBannerAd extends StatefulWidget {
   /// Ad position on screen (`imp.banner.pos`).
   final PrebidAdPosition? adPosition;
 
-  /// Video signals for video banners. iOS only: Prebid Android's banner has
-  /// no video-parameters setter, so Android sends the SDK's defaults.
+  /// Video signals (`imp.video`) for video banners. An explicit `placement`
+  /// here overrides [videoPlacementType].
   final VideoParameters? videoParameters;
 
   /// Impression-level OpenRTB JSON merged into this ad unit's `imp` (e.g.
@@ -235,6 +237,23 @@ class PrebidBannerAd extends StatefulWidget {
   /// Outstream video placement (`imp.video.placement`) when the banner
   /// requests video. Defaults to [VideoPlacementType.inBanner].
   final VideoPlacementType? videoPlacementType;
+
+  /// Whether an outstream video creative starts muted; the user can still
+  /// unmute it. Applies to auto-refreshed ads too, but an `ismuted` the bid
+  /// response sends wins for that ad. No effect on HTML banners. `null`
+  /// keeps Prebid's default (not muted).
+  ///
+  /// Prebid 3.5. On iOS it needs Swift Package Manager; with CocoaPods
+  /// (Prebid 3.4) it is ignored.
+  final bool? isMuted;
+
+  /// Whether an outstream video creative shows a mute/unmute button. No
+  /// effect on HTML banners. `null` keeps Prebid's default, which differs:
+  /// Android shows the button, iOS hides it.
+  ///
+  /// Prebid 3.5. On iOS it needs Swift Package Manager; with CocoaPods
+  /// (Prebid 3.4) it is ignored.
+  final bool? isSoundButtonVisible;
 
   /// Listener for banner ad events.
   final PrebidBannerAdListener? listener;
@@ -274,6 +293,8 @@ class _PrebidBannerAdState extends State<PrebidBannerAd>
     impOrtbConfig: impOrtbWithGpid(widget.impOrtbConfig, widget.gpid),
     globalOrtbConfig: widget.globalOrtbConfig,
     videoPlacementType: widget.videoPlacementType,
+    isMuted: widget.isMuted,
+    isSoundButtonVisible: widget.isSoundButtonVisible,
   );
 
   // The slot starts at the requested size and adopts the rendered creative's
@@ -325,6 +346,8 @@ Map<String, Object?> bannerConfig({
   String? impOrtbConfig,
   String? globalOrtbConfig,
   VideoPlacementType? videoPlacementType,
+  bool? isMuted,
+  bool? isSoundButtonVisible,
 }) => {
   'configId': configId,
   'width': width,
@@ -340,4 +363,6 @@ Map<String, Object?> bannerConfig({
   'impOrtbConfig': ?impOrtbConfig,
   'globalOrtbConfig': ?globalOrtbConfig,
   'videoPlacementType': ?videoPlacementType?.name,
+  'isMuted': ?isMuted,
+  'isSoundButtonVisible': ?isSoundButtonVisible,
 };

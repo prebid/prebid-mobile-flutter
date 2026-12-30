@@ -19,6 +19,40 @@ final class TargetingHostApiImpl: TargetingHostApi {
     func getDeviceAccessConsent() throws -> Bool? { Targeting.shared.getDeviceAccessConsent() }
     func isAllowedAccessDeviceData() throws -> Bool { Targeting.shared.isAllowedAccessDeviceData() }
 
+    // `SWIFT_PACKAGE` is set only by Swift Package Manager, which resolves
+    // Prebid 3.5. CocoaPods stays on Prebid 3.4 (trunk is read-only), which
+    // has neither the flag nor getExtendedIds().
+    func setTrustGDPRApplies(value: Bool) throws {
+        #if SWIFT_PACKAGE
+            Targeting.shared.trustGDPRApplies = value
+        #endif
+    }
+
+    func getTrustGDPRApplies() throws -> Bool {
+        #if SWIFT_PACKAGE
+            return Targeting.shared.trustGDPRApplies
+        #else
+            return false
+        #endif
+    }
+
+    func getExtendedIds() throws -> [String] {
+        #if SWIFT_PACKAGE
+            let jsons = Targeting.shared.getExtendedIds().map { $0.toJSONDictionary() }
+        #else
+            // Prebid 3.4's SDK-managed IDs: the static IDs, then SharedID
+            // when enabled.
+            var jsons = Targeting.shared.getExternalUserIds() ?? []
+            if Targeting.shared.sendSharedId { jsons.append(Targeting.shared.sharedId.toJSONDictionary()) }
+        #endif
+        return jsons.compactMap { json in
+            guard JSONSerialization.isValidJSONObject(json),
+                let data = try? JSONSerialization.data(withJSONObject: json)
+            else { return nil }
+            return String(data: data, encoding: .utf8)
+        }
+    }
+
     // US Privacy / CCPA
     func setUSPrivacyString(value: String?) throws {
         if let value {

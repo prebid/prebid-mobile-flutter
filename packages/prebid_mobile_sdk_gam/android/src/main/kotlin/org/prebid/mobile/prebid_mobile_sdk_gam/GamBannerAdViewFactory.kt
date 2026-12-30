@@ -98,8 +98,9 @@ internal class GamBannerPlatformView(
         pbAdSlot?.let { bannerView.setPbAdSlot(it) }
         impOrtbConfig?.let { bannerView.setImpOrtbConfig(it) }
         (params["globalOrtbConfig"] as? String)?.let { bannerView.setGlobalOrtbConfig(it) }
-        // `videoParameters` is iOS only: Prebid Android's BannerView has no
-        // video-parameters setter.
+        bannerVideoParametersFrom(params["videoParameters"])?.let { bannerView.videoParameters = it }
+        (params["isMuted"] as? Boolean)?.let { bannerView.setIsMuted(it) }
+        (params["isSoundButtonVisible"] as? Boolean)?.let { bannerView.setIsSoundButtonVisible(it) }
 
         // 0 means a single request without auto-refresh (also Prebid's default).
         bannerView.setAutoRefreshDelay(if (refreshInterval != null && refreshInterval > 0) refreshInterval else 0)
@@ -177,9 +178,9 @@ internal class GamBannerPlatformView(
     }
 
     private fun load() {
-        // Prebid Android drops a request made before the SDK has initialized
-        // without calling back; report it instead. The Dart side listens on
-        // this channel before creating the view, so nothing is missed.
+        // A request made before the SDK has initialized fails up front (Prebid
+        // Android 3.4 dropped it without calling back). The Dart side listens
+        // on this channel before creating the view, so nothing is missed.
         if (!PrebidMobile.isSdkInitialized()) {
             methodChannel.invokeMethod("onAdFailed", failure(PluginErrors.NOT_INITIALIZED))
             return

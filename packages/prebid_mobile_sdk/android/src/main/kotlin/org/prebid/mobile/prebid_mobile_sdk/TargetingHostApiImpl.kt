@@ -33,9 +33,21 @@ internal class TargetingHostApiImpl(private val context: Context) : TargetingHos
     override fun getDeviceAccessConsent(): Boolean? = TargetingParams.getDeviceAccessConsent()
 
     // Prebid's rule (UserConsentManager.canAccessDeviceData, not public API):
-    // without a device-access answer, allowed unless GDPR applies.
-    override fun isAllowedAccessDeviceData(): Boolean =
-        TargetingParams.getDeviceAccessConsent() ?: (TargetingParams.isSubjectToGDPR() != true)
+    // allowed when GDPR is known not to apply and the GDPR signal is trusted;
+    // otherwise, without a device-access answer, allowed unless GDPR applies.
+    override fun isAllowedAccessDeviceData(): Boolean {
+        val gdprApplies = TargetingParams.isSubjectToGDPR()
+        if (TargetingParams.isTrustGDPRApplies() && gdprApplies == false) return true
+        return TargetingParams.getDeviceAccessConsent() ?: (gdprApplies != true)
+    }
+
+    override fun setTrustGDPRApplies(value: Boolean) {
+        TargetingParams.setTrustGDPRApplies(value)
+    }
+    override fun getTrustGDPRApplies(): Boolean = TargetingParams.isTrustGDPRApplies()
+
+    // An id whose JSON can't be built is not sent, so it is left out here too.
+    override fun getExtendedIds(): List<String> = TargetingParams.getExtendedIds().mapNotNull { it.json?.toString() }
 
     // US Privacy / CCPA. Prebid's UserConsentManager reads (and listens to)
     // IABUSPrivacy_String in the default shared preferences, the IAB location.

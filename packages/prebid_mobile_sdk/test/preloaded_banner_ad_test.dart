@@ -68,6 +68,8 @@ void main() {
         adPosition: PrebidAdPosition.header,
         globalOrtbConfig: '{"app":{}}',
         refreshIntervalSeconds: 30,
+        isMuted: true,
+        isSoundButtonVisible: true,
       ).load();
 
       final config =
@@ -86,6 +88,8 @@ void main() {
         'adPosition': 4,
         'impOrtbConfig': '{"ext":{"gpid":"/1/home"}}',
         'globalOrtbConfig': '{"app":{}}',
+        'isMuted': true,
+        'isSoundButtonVisible': true,
       });
     });
 

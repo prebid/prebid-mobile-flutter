@@ -229,10 +229,10 @@ final class PrebidMobileHostApiImpl: PrebidMobileHostApi {
         let logger = self.logger ?? PluginLogger()
         change(logger)
         if logger.api == nil && !logger.silenced {
-            // Back to Prebid's console logger, unless another engine has
-            // replaced this one's since.
+            // Back to console logging, unless another engine has replaced
+            // this one's since.
             if self.logger != nil, Self.installedLogger === logger {
-                Log.setCustomLogger(SDKConsoleLogger())
+                Log.setCustomLogger(ConsoleLogger())
                 Self.installedLogger = nil
             }
             self.logger = nil
@@ -302,7 +302,13 @@ final class PrebidMobileHostApiImpl: PrebidMobileHostApi {
             eid.mm = data.mm.map { NSNumber(value: $0) }
             return eid
         }
-        Targeting.shared.setExternalUserIds(externalIds)
+        // Of several IDs with one source, keep the last, as Android does;
+        // the kept IDs stay in input order. The bulk setter (deprecated in
+        // Prebid 3.5) swaps the whole list at once, so an auction never
+        // sees it half set.
+        var seenSources = Set<String>()
+        let latestIds = externalIds.reversed().filter { seenSources.insert($0.source).inserted }
+        Targeting.shared.setExternalUserIds(Array(latestIds.reversed()))
     }
 
     func getExternalUserIds() throws -> [ExternalUserIdData] {
@@ -329,7 +335,11 @@ final class PrebidMobileHostApiImpl: PrebidMobileHostApi {
     }
 
     func clearExternalUserIds() throws {
-        Targeting.shared.setExternalUserIds([])
+        #if SWIFT_PACKAGE
+            Targeting.shared.clearExternalUserIds()
+        #else
+            Targeting.shared.setExternalUserIds([])
+        #endif
     }
 
     func getTimeoutMillis() throws -> Int64 { Int64(Prebid.shared.timeoutMillis) }
@@ -405,6 +415,58 @@ final class PluginLogger: NSObject, PrebidLogger {
         DispatchQueue.main.async {
             api.onLog(level: Int64(level.rawValue), message: message) { _ in }
         }
+    }
+}
+
+/// Prebid's console logging, put back when the plugin stops routing logs.
+/// Prebid iOS 3.5 made its own console logger internal and can't restore it,
+/// so this one does what it does: prints in debug builds, and writes to
+/// Prebid's log file while `Log.logToFile` is on.
+final class ConsoleLogger: NSObject, PrebidLogger {
+    // Prebid's own format. DateFormatter is thread-safe; Prebid logs from
+    // any queue.
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd hh:mm:ssSSS"
+        return formatter
+    }()
+
+    func error(_ object: Any, filename: String, line: Int, function: String) {
+        log(object, .error, filename, line, function)
+    }
+    func info(_ object: Any, filename: String, line: Int, function: String) {
+        log(object, .info, filename, line, function)
+    }
+    func debug(_ object: Any, filename: String, line: Int, function: String) {
+        log(object, .debug, filename, line, function)
+    }
+    func verbose(_ object: Any, filename: String, line: Int, function: String) {
+        log(object, .verbose, filename, line, function)
+    }
+    func warn(_ object: Any, filename: String, line: Int, function: String) {
+        log(object, .warn, filename, line, function)
+    }
+    func severe(_ object: Any, filename: String, line: Int, function: String) {
+        log(object, .severe, filename, line, function)
+    }
+    func whereAmI(filename: String, line: Int, function: String) {
+        log("", .info, filename, line, function)
+    }
+
+    private func log(_ object: Any, _ level: LogLevel, _ filename: String, _ line: Int, _ function: String) {
+        guard level.rawValue >= Log.logLevel.rawValue else { return }
+        #if DEBUG
+            let printed = true
+        #else
+            let printed = false
+        #endif
+        // Skip the formatting when the message is neither printed nor written.
+        guard printed || Log.logToFile else { return }
+        let file = (filename as NSString).lastPathComponent
+        let date = Self.dateFormatter.string(from: Date())
+        let message = "prebid-mobile-sdk: \(date) \(level.stringValue)[\(file)]:\(line) \(function) -> \(object)"
+        if printed { print(message) }
+        Log.serialWriteToLog(message)
     }
 }
 

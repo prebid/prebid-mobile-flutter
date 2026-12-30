@@ -9,6 +9,9 @@
 // (version, Flutter and Dart constraints), android/build.gradle.kts (version,
 // Prebid artifact, minSdk), the podspec (version, Prebid pod, iOS platform) and Package.swift
 // (Prebid package), so the docs can't drift from what the package resolves.
+// `prebidIos` is the Package.swift range. CocoaPods trunk stopped at Prebid
+// iOS 3.4.1 (read-only since December 2, 2026), so an entry whose podspec
+// minimum differs names it in `prebidIosCocoaPods`.
 // A companion's `testedWith` (the constraint the example app puts on the
 // Flutter ad plugin) is checked against example/pubspec.yaml.
 import {readFileSync, writeFileSync} from 'node:fs';
@@ -25,6 +28,8 @@ const errors = [];
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const match = (text, regex) => text.match(regex)?.[1] ?? null;
 const iosRange = ({min, below}) => `>= ${min}, < ${below}`;
+// The podspec's range: the CocoaPods minimum when it differs from SPM's.
+const podRange = (r) => iosRange({min: r.prebidIosCocoaPods ?? r.prebidIos.min, below: r.prebidIos.below});
 
 // ---------- Build files vs. the newest entry ----------
 
@@ -53,7 +58,7 @@ for (const [name, pkg] of packages) {
   expect(
     'the Prebid iOS range',
     pod ? iosRange({min: pod[2], below: `${Number(pod[1]) + 1}.0`}) : null,
-    iosRange(latest.prebidIos),
+    podRange(latest),
     'podspec',
   );
   expect('version', match(podspec, /s\.version\s*=\s*'([^']+)'/), latest.version, 'podspec');
@@ -87,6 +92,11 @@ for (const [name, pkg] of packages) {
 const row = (cells) => `| ${cells.join(' | ')} |`;
 const table = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
 const code = (text) => `\`${text}\``;
+// The Prebid iOS cell: the SPM range, and the CocoaPods version when it differs.
+const iosCell = (r) =>
+  r.prebidIosCocoaPods
+    ? `${code(iosRange(r.prebidIos))} (SPM), ${code(r.prebidIosCocoaPods)} (CocoaPods)`
+    : code(iosRange(r.prebidIos));
 
 function coreTable() {
   const {releases} = data.packages[core];
@@ -95,7 +105,7 @@ function coreTable() {
     releases.map((r) => [
       r.version,
       code(r.prebidAndroid),
-      code(iosRange(r.prebidIos)),
+      iosCell(r),
       `API ${r.androidMinSdk}+`,
       `${r.iosMin}+`,
       code(r.flutter),
@@ -111,7 +121,7 @@ function companionTable(name) {
     pkg.releases.map((r) => [
       r.version,
       code(r.prebidAndroid),
-      code(iosRange(r.prebidIos)),
+      iosCell(r),
       code(r.adSdkAndroid),
       code(r.adSdkIos),
       r.testedWith ? code(`${r.testedWith.package} ${r.testedWith.version}`) : '',
@@ -128,7 +138,7 @@ function latestTable() {
         `[${code(name)}](https://pub.dev/packages/${name})`,
         r.version,
         code(r.prebidAndroid),
-        code(iosRange(r.prebidIos)),
+        iosCell(r),
         pkg.adSdk ? `${pkg.adSdk}: ${code(r.adSdkAndroid)} / ${code(r.adSdkIos)}` : 'none',
       ];
     }),
@@ -136,7 +146,7 @@ function latestTable() {
 }
 
 const resolution =
-  'Android resolves exactly the listed Prebid version. On iOS, CocoaPods and Swift Package Manager pick the newest PrebidMobile release in the range, so a fresh `pod install` can resolve a newer 3.x patch.';
+  'Android resolves exactly the listed Prebid version. On iOS, Swift Package Manager picks the newest PrebidMobile release in the range, so a fresh resolve can get a newer 3.x release. CocoaPods trunk has been read-only since December 2, 2026 and its last PrebidMobile release is 3.4.1, so an app that uses CocoaPods gets 3.4.1.';
 
 const blocks = {
   'README.md': [latestTable(), resolution],

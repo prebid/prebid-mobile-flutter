@@ -24,8 +24,8 @@ are not forced to declare a GAM app ID.
 
 ```yaml
 dependencies:
-  prebid_mobile_sdk: ^1.1.0
-  prebid_mobile_sdk_gam: ^1.1.0
+  prebid_mobile_sdk: ^1.2.0
+  prebid_mobile_sdk_gam: ^1.2.0
 ```
 
 ### Native configuration (required)
@@ -66,10 +66,11 @@ In Google Ad Manager, configure Prebid line items/creatives that target the
 
 | prebid_mobile_sdk_gam | Prebid Android (`prebid-mobile-sdk-gam-event-handlers`) | Prebid iOS (`PrebidMobileGAMEventHandlers`) | Google Mobile Ads Android | Google Mobile Ads iOS | Tested with |
 | --- | --- | --- | --- | --- | --- |
+| 1.2.0 | `3.5.0` | `>= 3.5.0, < 4.0` (SPM), `3.4.1` (CocoaPods) | `play-services-ads 25.5.0` | `Google-Mobile-Ads-SDK >= 13.0.0` | `google_mobile_ads ^9.1.0` |
 | 1.1.0 | `3.4.1` | `>= 3.4.1, < 4.0` | `play-services-ads 25.5.0` | `Google-Mobile-Ads-SDK >= 13.0.0` | `google_mobile_ads ^9.1.0` |
 | 1.0.0 | `3.4.0` | `>= 3.4.1, < 4.0` | `play-services-ads 25.5.0` | `Google-Mobile-Ads-SDK >= 13.0.0` | `google_mobile_ads ^9.1.0` |
 
-Also requires the matching core `prebid_mobile_sdk` release. Android resolves exactly the listed Prebid version. On iOS, CocoaPods and Swift Package Manager pick the newest PrebidMobile release in the range, so a fresh `pod install` can resolve a newer 3.x patch.
+Also requires the matching core `prebid_mobile_sdk` release. Android resolves exactly the listed Prebid version. On iOS, Swift Package Manager picks the newest PrebidMobile release in the range, so a fresh resolve can get a newer 3.x release. CocoaPods trunk has been read-only since December 2, 2026 and its last PrebidMobile release is 3.4.1, so an app that uses CocoaPods gets 3.4.1.
 
 <!-- compatibility:end -->
 
@@ -167,7 +168,9 @@ The banner also mirrors the core `PrebidBannerAd` request options:
 | `adFormats` | `{PrebidAdFormat.banner, PrebidAdFormat.video}` for a multiformat banner (Prebid 3.4); overrides `isVideo`. |
 | `pbAdSlot` | Prebid ad slot (`imp.ext.data.pbadslot`). |
 | `impOrtbConfig` | Impression-level OpenRTB JSON merged into the `imp`. |
-| `videoParameters` | OpenRTB video parameters for outstream video. **iOS only** — Prebid Android's `BannerView` has no video-parameters setter. |
+| `videoParameters` | OpenRTB video parameters for outstream video. An explicit `placement` overrides `videoPlacementType`. |
+| `isMuted` | Whether an outstream video creative starts muted (Prebid 3.5; ignored on iOS with CocoaPods). |
+| `isSoundButtonVisible` | Whether an outstream video creative shows a mute button; `null` keeps Prebid's default (Android shows it, iOS hides it). Prebid 3.5; ignored on iOS with CocoaPods. |
 
 `show()` on an interstitial / rewarded ad that is not loaded yet ("The ad is
 not loaded"), or when no foreground Activity / view controller is available,
@@ -225,7 +228,7 @@ but isn't sent in the request.
 
 | Class | Description |
 |---|---|
-| `PrebidGamBannerAd` | Banner widget; GAM renders. Resizes to the rendered creative. `additionalSizes`, `adFormats`, `adPosition`, `pbAdSlot`, `impOrtbConfig`, `videoParameters` (iOS), controller, video events, `onAdExpired`. |
+| `PrebidGamBannerAd` | Banner widget; GAM renders. Resizes to the rendered creative. `additionalSizes`, `adFormats`, `adPosition`, `pbAdSlot`, `impOrtbConfig`, `videoParameters`, `isMuted`, `isSoundButtonVisible`, controller, video events, `onAdExpired`. |
 | `PrebidGamInterstitialAd` | Interstitial with `loadAd()` / `show()` / `destroy()`, `isVideo`, `adFormats`, `controls`, `videoParameters`, `impOrtbConfig`. |
 | `PrebidGamRewardedAd` | Rewarded with `loadAd()` / `show()` / `destroy()`, reward incl. `ext`, `controls`, `videoParameters`, `impOrtbConfig`. |
 | `PrebidGamNativeAd` | Native widget for the GAM Original-API flow; `nativeParameters`, `customTargeting`, `gpid`, `pbAdSlot`, `impOrtbConfig`, `globalOrtbConfig`; events via `PrebidGamNativeAdListener`. |

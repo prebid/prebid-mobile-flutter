@@ -85,6 +85,11 @@ internal class PigeonConversionsTest {
     }
 
     @Test
+    fun toDartCode_namesSdkNotInitializedLikeThePluginsOwnResult() {
+        assertEquals(PluginErrors.NOT_INITIALIZED_CODE, ResultCode.SDK_NOT_INITIALIZED.toDartCode())
+    }
+
+    @Test
     fun toVideoParameters_setsEveryParameter() {
         val vp = VideoParametersConfig(
             mimes = listOf("video/mp4"),
@@ -119,6 +124,59 @@ internal class PigeonConversionsTest {
         assertEquals(300, vp.minBitrate)
         assertEquals(1500, vp.maxBitrate)
         assertEquals(AdSize(640, 480), vp.adSize)
+    }
+
+    @Test
+    fun bannerVideoParametersFrom_readsTheDartMapLikeThePigeonConfig() {
+        // A banner's `VideoParameters.toMap()`; the channel sends ints.
+        val vp = bannerVideoParametersFrom(
+            mapOf(
+                "mimes" to listOf("video/mp4"),
+                "protocols" to listOf(2, 3),
+                "playbackMethods" to listOf(1),
+                "placement" to 3,
+                "maxDuration" to 30,
+                "minDuration" to 5,
+                "api" to listOf(1, 2),
+                "plcmt" to 4,
+                "startDelay" to -1,
+                "linearity" to 1,
+                "skippable" to true,
+                "battr" to listOf(13),
+                "minBitrate" to 300,
+                "maxBitrate" to 1500,
+                "width" to 640,
+                "height" to 480,
+            ),
+        )!!
+        assertEquals(listOf("video/mp4"), vp.mimes)
+        assertEquals(listOf(2, 3), vp.protocols?.map { it.value })
+        assertEquals(listOf(1), vp.playbackMethod?.map { it.value })
+        assertEquals(3, vp.placement?.value)
+        assertEquals(30, vp.maxDuration)
+        assertEquals(5, vp.minDuration)
+        assertEquals(listOf(1, 2), vp.api?.map { it.value })
+        assertEquals(4, vp.plcmt?.value)
+        assertEquals(-1, vp.startDelay?.value)
+        assertEquals(1, vp.linearity)
+        assertEquals(true, vp.skippable)
+        assertEquals(listOf(13), vp.battr?.map { it.value })
+        assertEquals(300, vp.minBitrate)
+        assertEquals(1500, vp.maxBitrate)
+        assertEquals(AdSize(640, 480), vp.adSize)
+    }
+
+    @Test
+    fun bannerVideoParametersFrom_isNullWithoutAMapAndLeavesAbsentKeysUnset() {
+        assertNull(bannerVideoParametersFrom(null))
+        assertNull(bannerVideoParametersFrom("video/mp4"))
+        val vp = bannerVideoParametersFrom(mapOf("mimes" to listOf("video/mp4"), "width" to 640))!!
+        assertEquals(listOf("video/mp4"), vp.mimes)
+        assertNull(vp.protocols)
+        assertNull(vp.placement)
+        assertNull(vp.maxDuration)
+        assertNull(vp.skippable)
+        assertNull(vp.adSize)
     }
 
     @Test
@@ -240,6 +298,37 @@ internal class PigeonConversionsTest {
         val result = info.toMultiformatResult()
         assertNull(result.nativeAdCacheId)
         assertEquals(emptyMap(), result.targetingKeywords)
+    }
+
+    @Test
+    fun toMultiformatResult_carriesTheWinningBidsPriceAndIds() {
+        val info = bidInfo(mapOf("hb_pb" to "1.20")).also {
+            `when`(it.price).thenReturn(1.234)
+            `when`(it.currency).thenReturn("EUR")
+            `when`(it.creativeId).thenReturn("crid-1")
+            `when`(it.adId).thenReturn("adid-1")
+            `when`(it.requestId).thenReturn("req-1")
+        }
+
+        val result = info.toMultiformatResult()
+
+        assertEquals(1.234, result.price)
+        assertEquals("EUR", result.currency)
+        assertEquals("crid-1", result.creativeId)
+        assertEquals("adid-1", result.adId)
+        assertEquals("req-1", result.requestId)
+    }
+
+    @Test
+    fun toMultiformatResult_hasNoPriceOrIdsWithoutAResponse() {
+        // A real BidInfo: a mock's Double getter would answer 0.0, not null.
+        val result = BidInfo.create(ResultCode.NO_BIDS, null, null, null).toMultiformatResult()
+
+        assertNull(result.price)
+        assertNull(result.currency)
+        assertNull(result.creativeId)
+        assertNull(result.adId)
+        assertNull(result.requestId)
     }
 
     @Test

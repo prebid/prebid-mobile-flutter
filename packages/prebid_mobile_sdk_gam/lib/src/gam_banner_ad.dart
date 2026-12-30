@@ -41,6 +41,8 @@ class PrebidGamBannerAd extends StatefulWidget {
     this.refreshIntervalSeconds,
     this.customTargeting,
     this.videoPlacementType,
+    this.isMuted,
+    this.isSoundButtonVisible,
     this.controller,
     this.adPosition,
     this.listener,
@@ -88,10 +90,8 @@ class PrebidGamBannerAd extends StatefulWidget {
   /// `PrebidTargeting.setGlobalOrtbConfig`).
   final String? globalOrtbConfig;
 
-  /// OpenRTB video parameters for an outstream video banner. **iOS only**:
-  /// Prebid Android's `BannerView` has no video-parameters setter (use
-  /// [videoPlacementType] there). An explicit `placement` here overrides
-  /// [videoPlacementType].
+  /// OpenRTB video parameters for an outstream video banner. An explicit
+  /// `placement` here overrides [videoPlacementType].
   final VideoParameters? videoParameters;
 
   /// Whether the ad should load automatically when the widget is created.
@@ -109,6 +109,17 @@ class PrebidGamBannerAd extends StatefulWidget {
   /// Outstream video placement when the banner requests video. Defaults to
   /// [VideoPlacementType.inBanner].
   final VideoPlacementType? videoPlacementType;
+
+  /// Whether an outstream video creative starts muted; see
+  /// `PrebidBannerAd.isMuted`. Prebid 3.5; ignored on iOS with CocoaPods
+  /// (Prebid 3.4).
+  final bool? isMuted;
+
+  /// Whether an outstream video creative shows a mute/unmute button; see
+  /// `PrebidBannerAd.isSoundButtonVisible`. `null` keeps Prebid's default
+  /// (Android shows it, iOS hides it). Prebid 3.5; ignored on iOS with
+  /// CocoaPods (Prebid 3.4).
+  final bool? isSoundButtonVisible;
 
   /// Optional controller to load on demand (`autoLoad: false`) or stop
   /// auto-refresh.
@@ -157,6 +168,8 @@ class _PrebidGamBannerAdState extends State<PrebidGamBannerAd>
     refreshIntervalSeconds: widget.refreshIntervalSeconds,
     customTargeting: widget.customTargeting,
     videoPlacementType: widget.videoPlacementType,
+    isMuted: widget.isMuted,
+    isSoundButtonVisible: widget.isSoundButtonVisible,
   );
 
   /// The slot starts at the requested size and adopts the rendered
@@ -192,6 +205,8 @@ Map<String, Object?> _gamBannerConfig({
   int? refreshIntervalSeconds,
   Map<String, String>? customTargeting,
   VideoPlacementType? videoPlacementType,
+  bool? isMuted,
+  bool? isSoundButtonVisible,
 }) => {
   'configId': configId,
   'gamAdUnitId': gamAdUnitId,
@@ -209,6 +224,8 @@ Map<String, Object?> _gamBannerConfig({
   'refreshIntervalSeconds': ?refreshIntervalSeconds,
   'customTargeting': ?customTargeting,
   'videoPlacementType': ?videoPlacementType?.name,
+  'isMuted': ?isMuted,
+  'isSoundButtonVisible': ?isSoundButtonVisible,
 };
 
 /// A [PrebidGamBannerAd] loaded before its slot is on screen and kept
@@ -238,6 +255,8 @@ class PrebidGamPreloadedBannerAd {
     this.refreshIntervalSeconds,
     this.customTargeting,
     this.videoPlacementType,
+    this.isMuted,
+    this.isSoundButtonVisible,
     this.adPosition,
     this.listener,
     this.videoListener,
@@ -294,6 +313,12 @@ class PrebidGamPreloadedBannerAd {
   /// See [PrebidGamBannerAd.videoPlacementType].
   final VideoPlacementType? videoPlacementType;
 
+  /// See [PrebidGamBannerAd.isMuted].
+  final bool? isMuted;
+
+  /// See [PrebidGamBannerAd.isSoundButtonVisible].
+  final bool? isSoundButtonVisible;
+
   /// See [PrebidGamBannerAd.adPosition].
   final PrebidAdPosition? adPosition;
 
@@ -324,6 +349,8 @@ class PrebidGamPreloadedBannerAd {
       refreshIntervalSeconds: refreshIntervalSeconds,
       customTargeting: customTargeting,
       videoPlacementType: videoPlacementType,
+      isMuted: isMuted,
+      isSoundButtonVisible: isSoundButtonVisible,
     ),
     onEvent: (call) => dispatchBannerEvent(listener, videoListener, call),
   );

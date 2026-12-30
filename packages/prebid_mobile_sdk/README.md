@@ -54,10 +54,11 @@ Each release bundles a fixed Prebid Mobile SDK version per platform:
 
 | prebid_mobile_sdk | Prebid Android | Prebid iOS | Android | iOS | Flutter | Dart |
 | --- | --- | --- | --- | --- | --- | --- |
+| 1.2.0 | `3.5.0` | `>= 3.5.0, < 4.0` (SPM), `3.4.1` (CocoaPods) | API 24+ | 15.0+ | `>=3.44.0` | `^3.12.0` |
 | 1.1.0 | `3.4.1` | `>= 3.4.1, < 4.0` | API 24+ | 15.0+ | `>=3.44.0` | `^3.12.0` |
 | 1.0.0 | `3.4.0` | `>= 3.4.1, < 4.0` | API 24+ | 15.0+ | `>=3.44.0` | `^3.12.0` |
 
-Android resolves exactly the listed Prebid version. On iOS, CocoaPods and Swift Package Manager pick the newest PrebidMobile release in the range, so a fresh `pod install` can resolve a newer 3.x patch.
+Android resolves exactly the listed Prebid version. On iOS, Swift Package Manager picks the newest PrebidMobile release in the range, so a fresh resolve can get a newer 3.x release. CocoaPods trunk has been read-only since December 2, 2026 and its last PrebidMobile release is 3.4.1, so an app that uses CocoaPods gets 3.4.1.
 
 <!-- compatibility:end -->
 
@@ -69,7 +70,7 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  prebid_mobile_sdk: ^1.1.0
+  prebid_mobile_sdk: ^1.2.0
 ```
 
 ### iOS
@@ -81,7 +82,18 @@ cd ios && pod install
 ```
 
 Swift Package Manager is supported too (the plugin ships a
-`Package.swift`). With Swift Package Manager, Xcode also resolves Google Mobile Ads and AppLovin, because Prebid's `Package.swift` declares them for its adapter products, even though the core package only links `PrebidMobile`. An app that pins Google Mobile Ads 12 or AppLovin below 13 can't resolve with Swift Package Manager; CocoaPods doesn't have this issue.
+`Package.swift`), and it is the only way to get Prebid iOS 3.5.0 or later:
+Prebid iOS is no longer published to CocoaPods, whose trunk has been
+read-only since December 2, 2026. With CocoaPods the app builds against
+Prebid iOS 3.4.1, the last release there; the plugin supports both.
+
+A few APIs need Prebid 3.5, so on iOS they work only with Swift Package
+Manager. With CocoaPods they do nothing or return `null`:
+`PrebidTargeting.setTrustGDPRApplies`, the bid's `price`, `currency`,
+`creativeId`, `adId` and `requestId` on Original API responses, and a
+banner's `isMuted` and `isSoundButtonVisible`.
+
+With Swift Package Manager, Xcode also resolves Google Mobile Ads and AppLovin, because Prebid's `Package.swift` declares them for its adapter products, even though the core package only links `PrebidMobile`. An app that pins Google Mobile Ads 12 or AppLovin below 13 can't resolve with Swift Package Manager; CocoaPods doesn't have this issue.
 
 ### Android
 
@@ -178,7 +190,15 @@ await PrebidMobile.setExternalUserIds([
   ExternalUserId(source: 'uidapi.com', identifier: 'uid2-abc-123', atype: 3),
   ExternalUserId(source: 'sharedid.org', identifier: 'shared-xyz', atype: 1),
 ]);
+
+final eids = await PrebidTargeting.getExtendedIds();
 ```
+
+`getExtendedIds()` returns static external user IDs, SharedID when enabled,
+and IDs from registered native identity providers as OpenRTB JSON objects.
+With CocoaPods (Prebid 3.4), it returns the static IDs and SharedID when enabled.
+Prebid merges IDs supplied through `setUserExt` or ORTB config separately when
+it builds the bid request.
 
 ### 6. Configure Privacy
 
@@ -186,6 +206,9 @@ await PrebidMobile.setExternalUserIds([
 // GDPR
 await PrebidTargeting.setSubjectToGDPR(true);
 await PrebidTargeting.setGDPRConsentString('BOEFEAyOEFEAyAHABDENAI4AAAB9...');
+// Outside GDPR, read the advertising ID even when the CMP's TCF purpose
+// consents are all zero (Prebid 3.5).
+await PrebidTargeting.setTrustGDPRApplies(true);
 
 // CCPA / US Privacy
 await PrebidTargeting.setUSPrivacyString('1YNN');

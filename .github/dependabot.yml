@@ -12,8 +12,8 @@ updates:
   # Native Prebid SDK, Android: the Prebid artifact of every package, in one
   # PR. Only org.prebid: the plugins pin AGP 8 on purpose (apps on AGP 8 must
   # still build), and the bundled ad SDKs come with Prebid's adapters.
-  # A bump also needs the iOS pod, tool/compatibility.json and a
-  # CHANGELOG entry; CI's compatibility check fails until they match.
+  # A bump also needs the iOS Package.swift minimum, tool/compatibility.json
+  # and a CHANGELOG entry; CI's compatibility check fails until they match.
   - package-ecosystem: gradle
     directories:
       - /packages/prebid_mobile_sdk/android
@@ -33,8 +33,9 @@ updates:
 
   # Native SDKs, iOS (Swift Package Manager). `from:` accepts every release up
   # to the next major, so Dependabot only opens a PR for a new major version;
-  # new minor / patch releases (and CocoaPods, which Dependabot doesn't
-  # support) are reported by .github/workflows/native-sdk-check.yml.
+  # new minor / patch releases are reported by
+  # .github/workflows/native-sdk-check.yml. The podspecs stay on Prebid iOS
+  # 3.4.1, the last release on CocoaPods trunk.
   - package-ecosystem: swift
     directories:
       - /packages/prebid_mobile_sdk/ios/prebid_mobile_sdk

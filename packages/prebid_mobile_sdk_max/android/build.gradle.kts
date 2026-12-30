@@ -1,5 +1,5 @@
 group = "org.prebid.mobile.prebid_mobile_sdk_max"
-version = "1.1.0"
+version = "1.2.0"
 
 buildscript {
     val kotlinVersion = "2.4.21"
@@ -80,7 +80,7 @@ android {
 dependencies {
     // Prebid MAX adapters. Pulls in the AppLovin MAX SDK (applovin-sdk)
     // transitively — the reason this is a separate package.
-    implementation("org.prebid:prebid-mobile-sdk-max-adapters:3.4.1")
+    implementation("org.prebid:prebid-mobile-sdk-max-adapters:3.5.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")
     // The real org.json: android.jar only has stubs that throw in unit tests.

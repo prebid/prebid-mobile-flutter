@@ -184,7 +184,7 @@ class PigeonConversionsTests: XCTestCase {
 }
 
 /// The external user IDs through the host API: Pigeon data to Prebid's
-/// `ExternalUserId` and back.
+/// `ExternalUserId` and back, and the extended IDs a request carries.
 class ExternalUserIdsTests: XCTestCase {
     private let api = PrebidMobileHostApiImpl(
         eventFlutterApi: PrebidEventFlutterApi(binaryMessenger: SilentMessenger()),
@@ -242,6 +242,41 @@ class ExternalUserIdsTests: XCTestCase {
         try api.clearExternalUserIds()
 
         XCTAssertEqual(try api.getExternalUserIds(), [])
+    }
+
+    func testSetExternalUserIdsKeepsTheLastIdOfEachSource() throws {
+        try api.setExternalUserIds(userIds: [
+            ExternalUserIdData(source: "a.com", uids: [UserUniqueIdData(id: "old", atype: 1)]),
+            ExternalUserIdData(source: "b.com", uids: [UserUniqueIdData(id: "b", atype: 1)]),
+            ExternalUserIdData(source: "a.com", uids: [UserUniqueIdData(id: "new", atype: 1)]),
+        ])
+
+        let ids = try api.getExternalUserIds()
+        XCTAssertEqual(ids.map(\.source), ["b.com", "a.com"])
+        XCTAssertEqual(ids.last?.uids.first??.id, "new")
+    }
+
+    // Prebid 3.5's getExtendedIds() with Swift Package Manager; with
+    // CocoaPods (Prebid 3.4) the plugin lists the same ids itself.
+    func testExtendedIdsListTheStaticIdsAsTheirRequestJSON() throws {
+        try api.setExternalUserIds(userIds: [
+            ExternalUserIdData(source: "uidapi.com", uids: [UserUniqueIdData(id: "uid2-abc", atype: 3)])
+        ])
+
+        let jsons = try TargetingHostApiImpl().getExtendedIds()
+
+        XCTAssertEqual(jsons.count, 1)
+        let eid = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(try XCTUnwrap(jsons.first).utf8)) as? [String: Any]
+        )
+        XCTAssertEqual(eid["source"] as? String, "uidapi.com")
+        let uid = try XCTUnwrap((eid["uids"] as? [[String: Any]])?.first)
+        XCTAssertEqual(uid["id"] as? String, "uid2-abc")
+        XCTAssertEqual((uid["atype"] as? NSNumber)?.intValue, 3)
+    }
+
+    func testExtendedIdsAreEmptyWithoutIds() throws {
+        XCTAssertEqual(try TargetingHostApiImpl().getExtendedIds(), [])
     }
 }
 

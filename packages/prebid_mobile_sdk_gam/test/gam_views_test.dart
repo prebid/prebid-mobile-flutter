@@ -70,6 +70,8 @@ void main() {
             refreshIntervalSeconds: 30,
             customTargeting: {'k': 'v'},
             videoPlacementType: VideoPlacementType.inFeed,
+            isMuted: true,
+            isSoundButtonVisible: false,
             adPosition: PrebidAdPosition.footer,
           ),
         ),
@@ -96,6 +98,8 @@ void main() {
         'refreshIntervalSeconds': 30,
         'customTargeting': {'k': 'v'},
         'videoPlacementType': 'inFeed',
+        'isMuted': true,
+        'isSoundButtonVisible': false,
       });
     }, variant: android);
 

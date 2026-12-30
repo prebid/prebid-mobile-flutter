@@ -1324,6 +1324,14 @@ struct MultiformatBidResult: Hashable, CustomStringConvertible {
   var winningFormat: String? = nil
   var targetingKeywords: [String?: String?]? = nil
   var nativeAdCacheId: String? = nil
+  /// Prebid 3.5: the attached bid's net price (`bid.price`), its currency
+  /// (`cur`), creative ID (`crid`) and ad ID (`adid`); null without a bid.
+  /// [requestId] is the response's `id`. All null on iOS with CocoaPods.
+  var price: Double? = nil
+  var currency: String? = nil
+  var creativeId: String? = nil
+  var adId: String? = nil
+  var requestId: String? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -1335,6 +1343,11 @@ struct MultiformatBidResult: Hashable, CustomStringConvertible {
     let winningFormat: String? = nilOrValue(pigeonVar_list[4])
     let targetingKeywords: [String?: String?]? = nilOrValue(pigeonVar_list[5])
     let nativeAdCacheId: String? = nilOrValue(pigeonVar_list[6])
+    let price: Double? = nilOrValue(pigeonVar_list[7])
+    let currency: String? = nilOrValue(pigeonVar_list[8])
+    let creativeId: String? = nilOrValue(pigeonVar_list[9])
+    let adId: String? = nilOrValue(pigeonVar_list[10])
+    let requestId: String? = nilOrValue(pigeonVar_list[11])
 
     return MultiformatBidResult(
       resultCode: resultCode,
@@ -1343,7 +1356,12 @@ struct MultiformatBidResult: Hashable, CustomStringConvertible {
       topBidFiltered: topBidFiltered,
       winningFormat: winningFormat,
       targetingKeywords: targetingKeywords,
-      nativeAdCacheId: nativeAdCacheId
+      nativeAdCacheId: nativeAdCacheId,
+      price: price,
+      currency: currency,
+      creativeId: creativeId,
+      adId: adId,
+      requestId: requestId
     )
   }
   func toList() -> [Any?] {
@@ -1355,13 +1373,18 @@ struct MultiformatBidResult: Hashable, CustomStringConvertible {
       winningFormat,
       targetingKeywords,
       nativeAdCacheId,
+      price,
+      currency,
+      creativeId,
+      adId,
+      requestId,
     ]
   }
   static func == (lhs: MultiformatBidResult, rhs: MultiformatBidResult) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return PrebidApiPigeonInternal.deepEquals(lhs.resultCode, rhs.resultCode) && PrebidApiPigeonInternal.deepEquals(lhs.events, rhs.events) && PrebidApiPigeonInternal.deepEquals(lhs.exp, rhs.exp) && PrebidApiPigeonInternal.deepEquals(lhs.topBidFiltered, rhs.topBidFiltered) && PrebidApiPigeonInternal.deepEquals(lhs.winningFormat, rhs.winningFormat) && PrebidApiPigeonInternal.deepEquals(lhs.targetingKeywords, rhs.targetingKeywords) && PrebidApiPigeonInternal.deepEquals(lhs.nativeAdCacheId, rhs.nativeAdCacheId)
+    return PrebidApiPigeonInternal.deepEquals(lhs.resultCode, rhs.resultCode) && PrebidApiPigeonInternal.deepEquals(lhs.events, rhs.events) && PrebidApiPigeonInternal.deepEquals(lhs.exp, rhs.exp) && PrebidApiPigeonInternal.deepEquals(lhs.topBidFiltered, rhs.topBidFiltered) && PrebidApiPigeonInternal.deepEquals(lhs.winningFormat, rhs.winningFormat) && PrebidApiPigeonInternal.deepEquals(lhs.targetingKeywords, rhs.targetingKeywords) && PrebidApiPigeonInternal.deepEquals(lhs.nativeAdCacheId, rhs.nativeAdCacheId) && PrebidApiPigeonInternal.deepEquals(lhs.price, rhs.price) && PrebidApiPigeonInternal.deepEquals(lhs.currency, rhs.currency) && PrebidApiPigeonInternal.deepEquals(lhs.creativeId, rhs.creativeId) && PrebidApiPigeonInternal.deepEquals(lhs.adId, rhs.adId) && PrebidApiPigeonInternal.deepEquals(lhs.requestId, rhs.requestId)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -1373,10 +1396,15 @@ struct MultiformatBidResult: Hashable, CustomStringConvertible {
     PrebidApiPigeonInternal.deepHash(value: winningFormat, hasher: &hasher)
     PrebidApiPigeonInternal.deepHash(value: targetingKeywords, hasher: &hasher)
     PrebidApiPigeonInternal.deepHash(value: nativeAdCacheId, hasher: &hasher)
+    PrebidApiPigeonInternal.deepHash(value: price, hasher: &hasher)
+    PrebidApiPigeonInternal.deepHash(value: currency, hasher: &hasher)
+    PrebidApiPigeonInternal.deepHash(value: creativeId, hasher: &hasher)
+    PrebidApiPigeonInternal.deepHash(value: adId, hasher: &hasher)
+    PrebidApiPigeonInternal.deepHash(value: requestId, hasher: &hasher)
   }
 
   public var description: String {
-    return "MultiformatBidResult(resultCode: \(String(describing: resultCode)), events: \(String(describing: events)), exp: \(String(describing: exp)), topBidFiltered: \(String(describing: topBidFiltered)), winningFormat: \(String(describing: winningFormat)), targetingKeywords: \(String(describing: targetingKeywords)), nativeAdCacheId: \(String(describing: nativeAdCacheId)))"
+    return "MultiformatBidResult(resultCode: \(String(describing: resultCode)), events: \(String(describing: events)), exp: \(String(describing: exp)), topBidFiltered: \(String(describing: topBidFiltered)), winningFormat: \(String(describing: winningFormat)), targetingKeywords: \(String(describing: targetingKeywords)), nativeAdCacheId: \(String(describing: nativeAdCacheId)), price: \(String(describing: price)), currency: \(String(describing: currency)), creativeId: \(String(describing: creativeId)), adId: \(String(describing: adId)), requestId: \(String(describing: requestId)))"
   }
 }
 
@@ -2514,6 +2542,15 @@ protocol TargetingHostApi {
   func getDeviceAccessConsent() throws -> Bool?
   /// Whether the consent signals allow reading device data (TCF purpose 1).
   func isAllowedAccessDeviceData() throws -> Bool
+  /// Prebid 3.5: when true and GDPR is known not to apply, TCF purpose 1 no
+  /// longer governs device data access. iOS with CocoaPods (Prebid 3.4):
+  /// the setter does nothing and the getter returns false.
+  func setTrustGDPRApplies(value: Bool) throws
+  func getTrustGDPRApplies() throws -> Bool
+  /// Static external user IDs, SharedID when enabled, and IDs from registered
+  /// native identity providers where supported, each as a JSON object string.
+  /// Prebid merges IDs from user.ext or ORTB config when building a request.
+  func getExtendedIds() throws -> [String]
   func setUSPrivacyString(value: String?) throws
   func getUSPrivacyString() throws -> String?
   func addUserKeyword(keyword: String) throws
@@ -2739,6 +2776,53 @@ class TargetingHostApiSetup {
       }
     } else {
       isAllowedAccessDeviceDataChannel.setMessageHandler(nil)
+    }
+    /// Prebid 3.5: when true and GDPR is known not to apply, TCF purpose 1 no
+    /// longer governs device data access. iOS with CocoaPods (Prebid 3.4):
+    /// the setter does nothing and the getter returns false.
+    let setTrustGDPRAppliesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.setTrustGDPRApplies\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setTrustGDPRAppliesChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let valueArg = args[0] as! Bool
+        do {
+          try api.setTrustGDPRApplies(value: valueArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setTrustGDPRAppliesChannel.setMessageHandler(nil)
+    }
+    let getTrustGDPRAppliesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.getTrustGDPRApplies\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      getTrustGDPRAppliesChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.getTrustGDPRApplies()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      getTrustGDPRAppliesChannel.setMessageHandler(nil)
+    }
+    /// Static external user IDs, SharedID when enabled, and IDs from registered
+    /// native identity providers where supported, each as a JSON object string.
+    /// Prebid merges IDs from user.ext or ORTB config when building a request.
+    let getExtendedIdsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.getExtendedIds\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      getExtendedIdsChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.getExtendedIds()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      getExtendedIdsChannel.setMessageHandler(nil)
     }
     let setUSPrivacyStringChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.prebid_mobile_sdk.TargetingHostApi.setUSPrivacyString\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

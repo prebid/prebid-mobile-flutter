@@ -24,8 +24,8 @@ Apps that only use Prebid In-App rendering should not depend on it.
 
 ```yaml
 dependencies:
-  prebid_mobile_sdk: ^1.1.0
-  prebid_mobile_sdk_max: ^1.1.0
+  prebid_mobile_sdk: ^1.2.0
+  prebid_mobile_sdk_max: ^1.2.0
 ```
 
 ### iOS: Swift Package Manager
@@ -41,6 +41,10 @@ flutter:
   config:
     enable-swift-package-manager: false
 ```
+
+With CocoaPods, iOS builds against Prebid iOS 3.4.1, the last release on
+CocoaPods trunk; Prebid iOS 3.5.0 and later ship through Swift Package
+Manager only.
 
 ### Native configuration (required)
 
@@ -71,10 +75,11 @@ and wire the Prebid MAX adapter, per the
 
 | prebid_mobile_sdk_max | Prebid Android (`prebid-mobile-sdk-max-adapters`) | Prebid iOS (`PrebidMobileMAXAdapters`) | AppLovin MAX Android | AppLovin MAX iOS | Tested with |
 | --- | --- | --- | --- | --- | --- |
+| 1.2.0 | `3.5.0` | `>= 3.5.0, < 4.0` (SPM), `3.4.1` (CocoaPods) | `applovin-sdk 13.1.0` | `AppLovinSDK >= 13.0.0` | `applovin_max ^4.6.4` |
 | 1.1.0 | `3.4.1` | `>= 3.4.1, < 4.0` | `applovin-sdk 13.1.0` | `AppLovinSDK >= 13.0.0` | `applovin_max ^4.6.4` |
 | 1.0.0 | `3.4.0` | `>= 3.4.1, < 4.0` | `applovin-sdk 13.1.0` | `AppLovinSDK >= 13.0.0` | `applovin_max ^4.6.4` |
 
-Also requires the matching core `prebid_mobile_sdk` release. Android resolves exactly the listed Prebid version. On iOS, CocoaPods and Swift Package Manager pick the newest PrebidMobile release in the range, so a fresh `pod install` can resolve a newer 3.x patch.
+Also requires the matching core `prebid_mobile_sdk` release. Android resolves exactly the listed Prebid version. On iOS, Swift Package Manager picks the newest PrebidMobile release in the range, so a fresh resolve can get a newer 3.x release. CocoaPods trunk has been read-only since December 2, 2026 and its last PrebidMobile release is 3.4.1, so an app that uses CocoaPods gets 3.4.1.
 
 <!-- compatibility:end -->
 

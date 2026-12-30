@@ -22,6 +22,11 @@ void main() {
         exp: 300,
         topBidFiltered: true,
         events: {'ext.prebid.events.win': 'https://win'},
+        price: 2.5,
+        currency: 'USD',
+        creativeId: 'crid-v',
+        adId: 'adid-v',
+        requestId: 'req-v',
       ),
     );
     final before = DateTime.now();
@@ -48,6 +53,11 @@ void main() {
     expect(result.exp, 300);
     expect(result.topBidFiltered, isTrue);
     expect(result.events, {'ext.prebid.events.win': 'https://win'});
+    expect((result.price, result.currency), (2.5, 'USD'));
+    expect(
+      (result.creativeId, result.adId, result.requestId),
+      ('crid-v', 'adid-v', 'req-v'),
+    );
     expect(result.receivedAt!.isBefore(before), isFalse);
     expect(
       result.expiresAt,

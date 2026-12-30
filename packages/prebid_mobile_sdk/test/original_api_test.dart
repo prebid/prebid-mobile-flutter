@@ -23,6 +23,11 @@ void main() {
         topBidFiltered: true,
         events: {'ext.prebid.events.win': 'https://win'},
         nativeAdCacheId: 'cache-1',
+        price: 1.234,
+        currency: 'EUR',
+        creativeId: 'crid-1',
+        adId: 'adid-1',
+        requestId: 'req-1',
       ),
     );
   });
@@ -63,6 +68,11 @@ void main() {
       expect(response.targetingKeywords, {'hb_pb': '1.00'});
       expect((response.exp, response.topBidFiltered), (300, true));
       expect(response.events, {'ext.prebid.events.win': 'https://win'});
+      expect((response.price, response.currency), (1.234, 'EUR'));
+      expect(
+        (response.creativeId, response.adId, response.requestId),
+        ('crid-1', 'adid-1', 'req-1'),
+      );
     });
 
     test('impression tracking and auto-refresh act on this unit', () async {
@@ -203,6 +213,7 @@ void main() {
       );
       expect(native.ext, '{"k":1}');
       expect(response.nativeAdCacheId, 'cache-1');
+      expect((response.price, response.requestId), (1.234, 'req-1'));
     });
 
     test('requests the default assets when none are set', () async {

@@ -4,6 +4,56 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - Unreleased
+
+### Added
+
+APIs added alongside the Prebid Mobile SDK 3.5 upgrade. On iOS, Swift
+Package Manager uses Prebid 3.5 and CocoaPods uses Prebid 3.4.1, where the
+trust flag and the banner sound settings do nothing and the bid's price and
+IDs are `null`.
+
+- `PrebidTargeting.setTrustGDPRApplies` / `getTrustGDPRApplies`: when GDPR
+  is known not to apply, Prebid reads device data without looking at TCF
+  purpose 1, for CMPs that write all-zero purpose consents outside the EEA.
+  On Android, `isAllowedAccessDeviceData` follows the flag too.
+- `price`, `currency`, `creativeId`, `adId` and `requestId` on the Original
+  API responses (`PrebidBidResponse` and its subclasses,
+  `PrebidMultiformatBidResponse`): the winning bid's net price and IDs.
+- `PrebidTargeting.getExtendedIds()`: static external user IDs and SharedID
+  when enabled, as JSON. Prebid 3.5 also includes IDs from registered
+  native identity providers. Prebid merges IDs from `setUserExt` or ORTB
+  config when building the request.
+- `PrebidBannerAd` / `PrebidPreloadedBannerAd`: `isMuted` and
+  `isSoundButtonVisible` for outstream video creatives.
+
+### Changed
+
+- Android: Prebid Mobile SDK 3.5.0 (was 3.4.1;
+  [release notes](https://github.com/prebid/prebid-mobile-android/releases/tag/3.5.0)).
+- iOS: with Swift Package Manager, Prebid Mobile SDK 3.5.0 or later (was
+  3.4.1 or later;
+  [release notes](https://github.com/prebid/prebid-mobile-ios/releases/tag/3.5.0)).
+  With CocoaPods it stays 3.4.1: Prebid iOS is no longer published there
+  (CocoaPods trunk has been read-only since December 2, 2026). The plugin
+  builds against both.
+- Android: Prebid 3.5's new `SDK_NOT_INITIALIZED` result is reported as
+  `prebidSdkNotInitialized`, the code the plugin already reports for a fetch
+  made before initialization, instead of `prebidUnknownError`.
+- Android: a banner's `videoParameters` now reach the bid request; they
+  were iOS only, because Prebid Android's `BannerView` had no setter before
+  3.5.
+- iOS: when several external user IDs have the same source, the last is
+  kept, as on Android.
+
+### Fixed
+
+- iOS: builds with Prebid iOS 3.5.0. 1.1.0 asks for 3.4.1 or later, so a
+  fresh Swift Package Manager resolve picks 3.5.0, where it doesn't compile:
+  Prebid's console logger is no longer public. Turning the log listener off
+  now goes back to the plugin's own console logger, which prints in debug
+  builds and writes Prebid's log file as Prebid's does.
+
 ## [1.1.0] - 2026-10-30
 
 ### Added

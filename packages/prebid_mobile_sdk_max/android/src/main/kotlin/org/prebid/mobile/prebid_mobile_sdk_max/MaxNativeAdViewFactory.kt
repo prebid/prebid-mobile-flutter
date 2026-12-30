@@ -119,8 +119,8 @@ internal class MaxNativePlatformView(
                 if (!disposed) nativeAdLoader.loadAd(createNativeAdView())
             }
         } else {
-            // Prebid Android drops requests made before init without calling
-            // back: report it instead of leaving the slot empty and silent.
+            // Fail requests made before init up front: Prebid Android 3.4
+            // dropped them without calling back, leaving the slot empty and silent.
             methodChannel.invokeMethod("onAdFailed", failure(PluginErrors.NOT_INITIALIZED))
         }
     }
